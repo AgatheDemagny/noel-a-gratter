@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="theme-color" id="metaThemeColor" content="#15803d" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Grilles Grattage" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Grilles d'enquête à gratter</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Police Inter pour l'interface -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --theme-color: #15803d;
+      --theme-bg-soft: #dcfce7;
+      --foil-c1: #d4dfd7;
+      --foil-c2: #b9c9be;
+      --foil-c3: #dce6df;
+      --foil-c4: #a7bab0;
+      --cell-size: 36px;
+      --hdr-w: 28px;
+      --hdr-h: 26px;
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Zone de défilement natif libre sur mobile et ordinateur */
+    .grid-viewport {
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.4) transparent;
+    }
+
+    .grid-viewport::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .grid-viewport::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 9999px;
+    }
+
+    /* En-têtes collants A-X (haut) et 1-16 (gauche) */
+    .sticky-col-bar {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .sticky-corner {
+      position: sticky;
+      left: 0;
+      z-index: 35;
+      width: var(--hdr-w);
+      height: var(--hdr-h);
+      flex-shrink: 0;
+      background: #ffffff;
+      border-right: 1.5px solid #1e293b;
+      border-bottom: 1.5px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--theme-color);
+    }
+
+    .col-hdr {
+      width: var(--cell-size);
+      height: var(--hdr-h);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-weight: 700;
+      font-size: clamp(10px, calc(var(--cell-size) * 0.40), 15px);
+      color: var(--theme-color);
+      background: #ffffff;
+      border-bottom: 1.5px solid #1e293b;
+      border-right: 1px solid rgba(148, 163, 184, 0.35);
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    .sticky-row-bar {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+      width: var(--hdr-w);
+      flex-shrink: 0;
+      background: #ffffff;
+      box-shadow: 1px 0 3px rgba(15, 23, 42, 0.08);
+    }
+
+    .row-hdr {
+      width: var(--hdr-w);
+      height: var(--cell-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-weight: 700;
+      font-size: clamp(9.5px, calc(var(--cell-size) * 0.36), 14px);
+      color: var(--theme-color);
+      background: #ffffff;
+      border-right: 1.5px solid #1e293b;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+      transition: background-color 0.14s ease, color 0.14s ease;
+    }
+
+    /* Surbrillance de la ligne et colonne active */
+    .hdr-active {
+      background-color: var(--theme-color) !important;
+      color: #ffffff !important;
+    }
+
+    /* Grille exacte des 384 cases (24 x 16) */
+    .cells-layer {
+      display: grid;
+      grid-template-columns: repeat(24, var(--cell-size));
+      grid-template-rows: repeat(16, var(--cell-size));
+      background-color: #ffffff;
+    }
+
+    .grid-cell {
+      position: relative;
+      width: var(--cell-size);
+      height: var(--cell-size);
+      background-color: #ffffff;
+      border-right: 1px solid #1e293b;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .grid-cell.is-revealed {
+      cursor: default;
+    }
+
+    /* Lettre classique en Serif sombre */
+    .cell-letter {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      font-weight: 500;
+      color: #090d16;
+      font-size: calc(var(--cell-size) * 0.53);
+      line-height: 1;
+      z-index: 2;
+      pointer-events: none;
+      transform: translateY(0.5px);
+    }
+
+    /* Barres internes de délimitation de mot (haut, bas, gauche, droite) */
+    .word-bar {
+      position: absolute;
+      background-color: #090d16;
+      pointer-events: none;
+      z-index: 3;
+      border-radius: 0.5px;
+    }
+
+    .word-bar-top {
+      top: 12%;
+      left: 21%;
+      width: 58%;
+      height: clamp(1.4px, calc(var(--cell-size) * 0.062), 2.4px);
+    }
+
+    .word-bar-bottom {
+      bottom: 12%;
+      left: 21%;
+      width: 58%;
+      height: clamp(1.4px, calc(var(--cell-size) * 0.062), 2.4px);
+    }
+
+    .word-bar-left {
+      left: 13%;
+      top: 19%;
+      width: clamp(1.4px, calc(var(--cell-size) * 0.062), 2.4px);
+      height: 62%;
+    }
+
+    .word-bar-right {
+      right: 13%;
+      top: 19%;
+      width: clamp(1.4px, calc(var(--cell-size) * 0.062), 2.4px);
+      height: 62%;
+    }
+
+    /* Revêtement métallisé brossé sur chaque case non grattée */
+    .cell-foil {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.14) 0px,
+          rgba(255, 255, 255, 0.14) 2px,
+          rgba(15, 23, 42, 0.03) 2px,
+          rgba(15, 23, 42, 0.03) 4px
+        ),
+        linear-gradient(
+          135deg,
+          var(--foil-c1) 0%,
+          var(--foil-c2) 38%,
+          var(--foil-c3) 62%,
+          var(--foil-c4) 100%
+        );
+      box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.55),
+        inset -1px -1px 0 rgba(15, 23, 42, 0.18);
+      pointer-events: none;
+      will-change: clip-path, opacity;
+    }
+
+    /* Léger retour visuel au survol sur ordinateur */
+    @media (hover: hover) {
+      .grid-cell:not(.is-revealed):hover .cell-foil {
+        filter: brightness(1.05);
+      }
+    }
+
+    /* Filigrane de coordonnée (ex: R5) gravé sur la pellicule métallique */
+    .foil-coord {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 600;
+      font-size: clamp(7px, calc(var(--cell-size) * 0.25), 11px);
+      color: rgba(15, 23, 42, 0.36);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    /* Masque le filigrane en vue très petite pour rester lisible */
+    .zoom-global-compact .foil-coord {
+      display: none;
+    }
+
+    /* Animation rapide (~250ms) d'arrachage diagonal de la pellicule à gratter */
+    @keyframes foilPeelDiagonal {
+      0% {
+        clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+        opacity: 1;
+        filter: brightness(1);
+      }
+      45% {
+        clip-path: polygon(35% 0%, 100% 0%, 100% 100%, 0% 65%);
+        opacity: 0.96;
+        filter: brightness(1.22);
+      }
+      100% {
+        clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 100% 100%);
+        opacity: 0;
+        filter: brightness(1.3);
+      }
+    }
+
+    .cell-foil.is-peeling {
+      animation: foilPeelDiagonal 250ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .grid-cell.is-revealed .cell-foil {
+      display: none;
+    }
+
+    /* Flash discret à la révélation d'une case */
+    @keyframes cellRevealGlow {
+      0% { background-color: var(--theme-bg-soft); }
+      100% { background-color: #ffffff; }
+    }
+
+    .grid-cell.just-revealed {
+      animation: cellRevealGlow 450ms ease-out forwards;
+    }
+
+    .sheet-title-serif {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body class="flex flex-col h-full w-full">
+
+  <!-- ================= EN-TÊTE COMPACT & SÉLECTEUR DES 3 ZONES ================= -->
+  <header class="bg-white border-b border-slate-200 shadow-sm z-40 shrink-0">
+    <div class="max-w-6xl mx-auto px-2.5 pt-2 pb-1.5">
+      <!-- 3 onglets de zone avec compteur de cases grattées intégré -->
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="Sélection de la grille">
+        <button id="tab-grid1" data-grid="grid1" role="tab" type="button"
+          class="grid-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-center transition-all duration-150">
+          <span class="text-[11px] sm:text-xs font-bold leading-tight truncate w-full">Centre Comm. 1</span>
+          <span class="text-[10px] font-medium flex items-center gap-1 mt-0.5 text-slate-600">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#15803d] shrink-0"></span>
+            <span class="hidden sm:inline">Zone Verte ·</span>
+            <span id="tabCount-grid1" class="font-bold text-slate-800">0</span>
+          </span>
+        </button>
+
+        <button id="tab-grid2" data-grid="grid2" role="tab" type="button"
+          class="grid-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-center transition-all duration-150">
+          <span class="text-[11px] sm:text-xs font-bold leading-tight truncate w-full">Centre Comm. 2</span>
+          <span class="text-[10px] font-medium flex items-center gap-1 mt-0.5 text-slate-600">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#ca8a04] shrink-0"></span>
+            <span class="hidden sm:inline">Zone Jaune ·</span>
+            <span id="tabCount-grid2" class="font-bold text-slate-800">0</span>
+          </span>
+        </button>
+
+        <button id="tab-grid3" data-grid="grid3" role="tab" type="button"
+          class="grid-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-center transition-all duration-150">
+          <span class="text-[11px] sm:text-xs font-bold leading-tight truncate w-full">Centre Ville</span>
+          <span class="text-[10px] font-medium flex items-center gap-1 mt-0.5 text-slate-600">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#b91c1c] shrink-0"></span>
+            <span class="hidden sm:inline">Zone Rouge ·</span>
+            <span id="tabCount-grid3" class="font-bold text-slate-800">0</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Bandeau d'état : Titre de la fiche + dernière case touchée + compteur -->
+      <div class="flex items-center justify-between gap-2 mt-1.5 px-1">
+        <div class="flex items-baseline gap-2 min-w-0">
+          <h1 id="activeGridTitle" class="sheet-title-serif font-bold text-sm sm:text-base truncate" style="color: var(--theme-color);">
+            CENTRE COMMERCIAL 1
+          </h1>
+          <span id="activeGridSubtitle" class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full"
+            style="background-color: var(--theme-bg-soft); color: var(--theme-color);">
+            Zone Verte
+          </span>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <div id="coordBadge"
+            class="px-2 py-0.5 rounded-md text-xs font-mono font-bold border border-slate-200 bg-slate-50 text-slate-700 min-w-[60px] text-center transition-colors">
+            Case —
+          </div>
+          <div id="scratchedCounterBadge"
+            class="px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1 border"
+            style="background-color: var(--theme-bg-soft); color: var(--theme-color); border-color: rgba(0,0,0,0.08);">
+            <span id="scratchedCountText">0 grattée</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= ZONE PRINCIPALE : DÉFILEMENT LIBRE + GRILLE 1-CLIC ================= -->
+  <main class="flex-1 relative overflow-hidden flex flex-col bg-slate-100">
+    <div id="sheetViewport" class="grid-viewport w-full h-full pb-24 pt-2 px-2 sm:px-4 flex flex-col">
+      <div id="sheetFrame"
+        class="bg-white rounded-2xl shadow-md border-2 p-1.5 sm:p-3 m-auto transition-colors duration-200"
+        style="border-color: var(--theme-color);">
+
+        <div id="gridWrapper" class="relative inline-block bg-white">
+          <!-- En-têtes colonnes A-X collants en haut -->
+          <div id="colHeadersRow" class="sticky-col-bar">
+            <div class="sticky-corner">★</div>
+          </div>
+
+          <!-- Corps : En-têtes lignes 1-16 collants à gauche + 384 cases -->
+          <div class="flex">
+            <div id="rowHeadersCol" class="sticky-row-bar"></div>
+
+            <!-- Surface des 384 cases + overlay léger de particules métalliques -->
+            <div id="playfield" class="relative shrink-0 border-t-[1.5px] border-l-[1.5px] border-slate-800">
+              <div id="cellsLayer" class="cells-layer"></div>
+              <canvas id="particleCanvas" class="absolute inset-0 z-20 pointer-events-none"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pied de fiche officiel -->
+        <div class="text-center mt-1.5 flex items-center justify-center gap-2">
+          <span id="footerZoneLabel" class="sheet-title-serif text-xs font-bold tracking-wide" style="color: var(--theme-color);">
+            Zone Verte
+          </span>
+          <span class="text-[11px] text-slate-400">· Touchez une case pour la gratter</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= BARRE D'OUTILS FLOTTANTE EN BAS ================= -->
+  <nav aria-label="Outils de la grille"
+    class="fixed bottom-2.5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-16px)] max-w-lg bg-slate-900/95 backdrop-blur-md text-white rounded-2xl shadow-2xl border border-slate-700/80 px-2 py-1.5">
+    <div class="flex items-center justify-between gap-1.5">
+
+      <!-- 3 niveaux de zoom : Global, Confort, Grand -->
+      <div class="flex items-center bg-slate-800 p-0.5 rounded-xl shrink-0" role="group" aria-label="Niveau de zoom">
+        <button data-zoom="global" type="button"
+          class="zoom-btn px-2.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all">
+          Global
+        </button>
+        <button data-zoom="confort" type="button"
+          class="zoom-btn px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-600 text-white shadow transition-all">
+          Confort
+        </button>
+        <button data-zoom="grand" type="button"
+          class="zoom-btn px-2.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all">
+          Grand
+        </button>
+      </div>
+
+      <!-- Actions : Annuler + Sauvegarde -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnUndo" type="button" title="Recouvrir la dernière case grattée" disabled
+          class="flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 disabled:opacity-35 disabled:pointer-events-none text-xs font-semibold transition-all">
+          <span>↩️</span>
+          <span>Annuler</span>
+        </button>
+
+        <button id="btnBackupModal" type="button" title="Sauvegarde, restauration et réinitialisation"
+          class="flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-semibold shadow transition-all">
+          <span>💾</span>
+          <span>Sauvegarde</span>
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ================= MODALE SAUVEGARDE / RESTAURATION / RÉINITIALISATION ================= -->
+  <div id="backupBackdrop" class="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px] z-50 hidden items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <!-- En-tête de la modale -->
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-bold text-sm text-slate-900">💾 Sauvegarde &amp; Gestion</h2>
+          <p id="backupGridSubtitle" class="text-xs text-slate-500">Sauvegarde automatique active sur cet appareil</p>
+        </div>
+        <button id="btnCloseBackup" type="button"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <!-- Corps défilable -->
+      <div class="p-4 space-y-4 overflow-y-auto">
+        <!-- 1. Copier le code de sauvegarde des 3 grilles -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="backupExportInput" class="text-xs font-bold text-slate-800">
+              1. Copier votre code de sauvegarde (3 grilles)
+            </label>
+            <span id="backupTotalCount" class="text-[11px] font-semibold text-slate-500">0 case au total</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-snug">
+            Gardez ce code dans vos Notes ou WhatsApp pour sécuriser votre progression sur 1 mois ou changer de téléphone.
+          </p>
+          <div class="flex gap-1.5">
+            <input id="backupExportInput" type="text" readonly
+              class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 select-all focus:outline-none" />
+            <button id="btnCopyCode" type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold shrink-0 transition-all">
+              📋 Copier
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2. Restaurer depuis un code -->
+        <div class="space-y-1.5">
+          <label for="backupImportInput" class="block text-xs font-bold text-slate-800">
+            2. Restaurer une progression depuis un code
+          </label>
+          <textarea id="backupImportInput" rows="2" placeholder="Collez ici votre code (ex: V1|1:R5,K14|2:|3:...)"
+            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none select-text"></textarea>
+          <button id="btnRestoreCode" type="button"
+            class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-xs font-semibold transition-all">
+            🔄 Restaurer les 3 grilles
+          </button>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 3. Réinitialiser la grille active -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-slate-800">3. Réinitialiser la grille active</div>
+          <button id="btnAskResetGrid" type="button"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold transition-colors">
+            <span id="resetActiveLabel">🗑️ Remettre à neuf « Centre Commercial 1 »</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALE DE CONFIRMATION PERSONNALISÉE ================= -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-lg shrink-0">
+          ⚠️
+        </div>
+        <h3 id="confirmTitle" class="font-bold text-sm text-slate-900">Confirmation</h3>
+      </div>
+      <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnConfirmCancel" type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+          Annuler
+        </button>
+        <button id="btnConfirmOk" type="button"
+          class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST D'INFORMATION ================= -->
+  <div id="toastBanner"
+    class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-900/92 text-white text-xs font-medium px-3.5 py-1.5 rounded-full shadow-lg text-center max-w-[90vw]">
+    Action effectuée
+  </div>
+
+  <!-- ================= LOGIQUE DE L'APPLICATION ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------------- */
+      /* 1. CONSTANTES ET DONNÉES EXACTES DES 3 GRILLES OFFICIELLES                 */
+      /* -------------------------------------------------------------------------- */
+      const COLS = [
+        'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L',
+        'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X'
+      ];
+      const NUM_COLS = 24;
+      const NUM_ROWS = 16;
+      const TOTAL_CELLS = NUM_COLS * NUM_ROWS; // 384 cases
+      const TAP_MOVE_THRESHOLD_PX = 8; // Seuil anti-défilement accidentel
+      const STORAGE_KEY = 'grilles_enquete_a_gratter_state_v1';
+
+      const GRIDS_DATA = {
+        grid1: {
+          id: 'grid1',
+          shortNum: '1',
+          title: 'CENTRE COMMERCIAL 1',
+          subtitle: 'Zone Verte',
+          themeColor: '#15803d',
+          themeSoft: '#dcfce7',
+          foilPalette: ['#d5e2d9', '#b8cbbd', '#dde8e0', '#a6bcae'],
+          particleTint: [188, 210, 196],
+          cells: {
+            'R1':  { ch: 'C', bars: ['top'] },
+            'R2':  { ch: 'E', bars: [] },
+            'R3':  { ch: 'I', bars: [] },
+            'R4':  { ch: 'N', bars: [] },
+            'P5':  { ch: 'E', bars: ['left'] },
+            'Q5':  { ch: 'E', bars: [] },
+            'R5':  { ch: 'T', bars: [] },
+            'S5':  { ch: 'N', bars: [] },
+            'T5':  { ch: 'A', bars: [] },
+            'U5':  { ch: 'L', bars: [] },
+            'V5':  { ch: 'P', bars: ['right'] },
+            'R6':  { ch: 'U', bars: [] },
+            'R7':  { ch: 'R', bars: [] },
+            'K8':  { ch: 'E', bars: ['top'] },
+            'M8':  { ch: 'F', bars: ['left'] },
+            'N8':  { ch: 'L', bars: ['top'] },
+            'O8':  { ch: 'A', bars: [] },
+            'P8':  { ch: 'Q', bars: [] },
+            'Q8':  { ch: 'U', bars: [] },
+            'R8':  { ch: 'E', bars: ['bottom', 'right'] },
+            'F9':  { ch: 'T', bars: ['left'] },
+            'G9':  { ch: 'U', bars: [] },
+            'H9':  { ch: 'F', bars: [] },
+            'I9':  { ch: 'F', bars: [] },
+            'J9':  { ch: 'A', bars: [] },
+            'K9':  { ch: 'R', bars: ['right'] },
+            'N9':  { ch: 'U', bars: [] },
+            'K10': { ch: 'G', bars: [] },
+            'N10': { ch: 'D', bars: [] },
+            'Q10': { ch: 'S', bars: ['top'] },
+            'K11': { ch: 'I', bars: [] },
+            'M11': { ch: 'F', bars: ['left'] },
+            'N11': { ch: 'I', bars: [] },
+            'O11': { ch: 'S', bars: [] },
+            'P11': { ch: 'L', bars: [] },
+            'Q11': { ch: 'U', bars: [] },
+            'R11': { ch: 'P', bars: [] },
+            'S11': { ch: 'M', bars: [] },
+            'T11': { ch: 'O', bars: [] },
+            'U11': { ch: 'C', bars: ['right'] },
+            'K12': { ch: 'A', bars: [] },
+            'N12': { ch: 'Q', bars: [] },
+            'Q12': { ch: 'J', bars: [] },
+            'K13': { ch: 'N', bars: [] },
+            'N13': { ch: 'U', bars: [] },
+            'Q13': { ch: 'E', bars: [] },
+            'J14': { ch: 'N', bars: ['left'] },
+            'K14': { ch: 'I', bars: [] },
+            'L14': { ch: 'E', bars: [] },
+            'M14': { ch: 'R', bars: [] },
+            'N14': { ch: 'E', bars: ['bottom'] },
+            'O14': { ch: 'S', bars: ['right'] },
+            'Q14': { ch: 'T', bars: ['bottom'] },
+            'K15': { ch: 'V', bars: ['bottom'] }
+          }
+        },
+
+        grid2: {
+          id: 'grid2',
+          shortNum: '2',
+          title: 'CENTRE COMMERCIAL 2',
+          subtitle: 'Zone Jaune',
+          themeColor: '#ca8a04',
+          themeSoft: '#fef9c3',
+          foilPalette: ['#e6e0cc', '#cfc5a7', '#ece6d4', '#bfb392'],
+          particleTint: [215, 206, 176],
+          cells: {
+            'N3':  { ch: 'V', bars: ['top'] },
+            'N4':  { ch: 'I', bars: [] },
+            'L5':  { ch: 'C', bars: ['top'] },
+            'M5':  { ch: 'N', bars: ['left'] },
+            'N5':  { ch: 'O', bars: [] },
+            'O5':  { ch: 'R', bars: [] },
+            'P5':  { ch: 'R', bars: [] },
+            'Q5':  { ch: 'A', bars: [] },
+            'R5':  { ch: 'M', bars: ['right'] },
+            'L6':  { ch: 'U', bars: [] },
+            'N6':  { ch: 'L', bars: [] },
+            'K7':  { ch: 'S', bars: ['left'] },
+            'L7':  { ch: 'I', bars: [] },
+            'M7':  { ch: 'L', bars: [] },
+            'N7':  { ch: 'E', bars: [] },
+            'O7':  { ch: 'N', bars: [] },
+            'P7':  { ch: 'C', bars: ['top'] },
+            'Q7':  { ch: 'E', bars: ['right'] },
+            'L8':  { ch: 'S', bars: [] },
+            'N8':  { ch: 'T', bars: ['bottom'] },
+            'P8':  { ch: 'H', bars: [] },
+            'I9':  { ch: 'E', bars: ['top', 'left'] },
+            'J9':  { ch: 'E', bars: [] },
+            'K9':  { ch: 'P', bars: [] },
+            'L9':  { ch: 'I', bars: [] },
+            'M9':  { ch: 'U', bars: [] },
+            'N9':  { ch: 'Q', bars: [] },
+            'O9':  { ch: 'E', bars: ['right'] },
+            'P9':  { ch: 'O', bars: [] },
+            'G10': { ch: 'S', bars: ['left'] },
+            'H10': { ch: 'A', bars: [] },
+            'I10': { ch: 'R', bars: [] },
+            'J10': { ch: 'B', bars: ['right'] },
+            'L10': { ch: 'N', bars: [] },
+            'P10': { ch: 'I', bars: [] },
+            'I11': { ch: 'U', bars: [] },
+            'L11': { ch: 'E', bars: ['bottom'] },
+            'P11': { ch: 'X', bars: ['bottom'] },
+            'F12': { ch: 'G', bars: ['left'] },
+            'G12': { ch: 'R', bars: [] },
+            'H12': { ch: 'A', bars: [] },
+            'I12': { ch: 'T', bars: [] },
+            'J12': { ch: 'T', bars: [] },
+            'K12': { ch: 'E', bars: [] },
+            'L12': { ch: 'R', bars: ['right'] },
+            'I13': { ch: 'I', bars: [] },
+            'I14': { ch: 'O', bars: [] },
+            'I15': { ch: 'V', bars: ['bottom'] }
+          }
+        },
+
+        grid3: {
+          id: 'grid3',
+          shortNum: '3',
+          title: 'CENTRE VILLE',
+          subtitle: 'Zone Rouge',
+          themeColor: '#b91c1c',
+          themeSoft: '#fee2e2',
+          foilPalette: ['#e4d6d6', '#ccb7b7', '#ebdfdf', '#bba3a3'],
+          particleTint: [212, 192, 192],
+          cells: {
+            'I3':  { ch: 'M', bars: ['top'] },
+            'K3':  { ch: 'T', bars: ['left'] },
+            'L3':  { ch: 'E', bars: [] },
+            'M3':  { ch: 'M', bars: ['top'] },
+            'N3':  { ch: 'P', bars: [] },
+            'O3':  { ch: 'S', bars: ['right'] },
+            'I4':  { ch: 'O', bars: [] },
+            'M4':  { ch: 'U', bars: [] },
+            'I5':  { ch: 'T', bars: [] },
+            'M5':  { ch: 'S', bars: [] },
+            'I6':  { ch: 'E', bars: [] },
+            'K6':  { ch: 'E', bars: ['top', 'left'] },
+            'L6':  { ch: 'D', bars: [] },
+            'M6':  { ch: 'I', bars: [] },
+            'N6':  { ch: 'V', bars: ['right'] },
+            'H7':  { ch: 'E', bars: ['top'] },
+            'I7':  { ch: 'U', bars: [] },
+            'K7':  { ch: 'H', bars: [] },
+            'M7':  { ch: 'Q', bars: [] },
+            'D8':  { ch: 'P', bars: ['top'] },
+            'F8':  { ch: 'T', bars: ['left'] },
+            'G8':  { ch: 'E', bars: [] },
+            'H8':  { ch: 'N', bars: [] },
+            'I8':  { ch: 'R', bars: ['bottom'] },
+            'J8':  { ch: 'A', bars: [] },
+            'K8':  { ch: 'C', bars: ['right'] },
+            'M8':  { ch: 'U', bars: [] },
+            'D9':  { ch: 'A', bars: [] },
+            'H9':  { ch: 'Q', bars: [] },
+            'K9':  { ch: 'U', bars: [] },
+            'M9':  { ch: 'E', bars: ['bottom'] },
+            'B10': { ch: 'B', bars: ['left'] },
+            'C10': { ch: 'O', bars: [] },
+            'D10': { ch: 'U', bars: [] },
+            'E10': { ch: 'T', bars: [] },
+            'F10': { ch: 'I', bars: [] },
+            'G10': { ch: 'Q', bars: [] },
+            'H10': { ch: 'U', bars: [] },
+            'I10': { ch: 'E', bars: ['right'] },
+            'J10': { ch: 'P', bars: ['left'] },
+            'K10': { ch: 'O', bars: [] },
+            'L10': { ch: 'I', bars: [] },
+            'M10': { ch: 'D', bars: [] },
+            'N10': { ch: 'S', bars: ['right'] },
+            'D11': { ch: 'S', bars: [] },
+            'H11': { ch: 'E', bars: [] },
+            'K11': { ch: 'C', bars: ['bottom'] },
+            'D12': { ch: 'E', bars: ['bottom'] },
+            'H12': { ch: 'T', bars: [] },
+            'H13': { ch: 'E', bars: ['bottom'] }
+          }
+        }
+      };
+
+      const COORD_REGEX = /^[A-X](1[0-6]|[1-9])$/;
+
+      /* -------------------------------------------------------------------------- */
+      /* 2. ÉTAT DE L'APPLICATION ET PERSISTANCE LOCALSTORAGE                       */
+      /* -------------------------------------------------------------------------- */
+      const state = {
+        activeGridId: 'grid1',
+        zoomPreset: 'confort', // 'global' | 'confort' | 'grand'
+        cellSize: 36,
+        grids: {
+          grid1: { revealed: new Set(), undoStack: [] },
+          grid2: { revealed: new Set(), undoStack: [] },
+          grid3: { revealed: new Set(), undoStack: [] }
+        }
+      };
+
+      function loadFromStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed.activeGridId && GRIDS_DATA[parsed.activeGridId]) {
+            state.activeGridId = parsed.activeGridId;
+          }
+          if (parsed.zoomPreset && ['global', 'confort', 'grand'].includes(parsed.zoomPreset)) {
+            state.zoomPreset = parsed.zoomPreset;
+          }
+          if (parsed.grids) {
+            Object.keys(GRIDS_DATA).forEach((gid) => {
+              const saved = parsed.grids[gid];
+              if (saved && Array.isArray(saved.revealed)) {
+                const validRevealed = saved.revealed.filter((k) => COORD_REGEX.test(k));
+                state.grids[gid].revealed = new Set(validRevealed);
+                if (Array.isArray(saved.undoStack)) {
+                  // Compatibilité ascendante avec les entrées simples ('R5') ou groupées (['R5'])
+                  state.grids[gid].undoStack = saved.undoStack
+                    .map((item) => (Array.isArray(item) ? item[0] : item))
+                    .filter((k) => typeof k === 'string' && COORD_REGEX.test(k) && state.grids[gid].revealed.has(k))
+                    .slice(-150);
+                }
+              }
+            });
+          }
+        } catch (err) {
+          console.warn('Lecture localStorage ignorée :', err);
+        }
+      }
+
+      function saveToStorage() {
+        try {
+          const payload = {
+            activeGridId: state.activeGridId,
+            zoomPreset: state.zoomPreset,
+            grids: {}
+          };
+          Object.keys(GRIDS_DATA).forEach((gid) => {
+            payload.grids[gid] = {
+              revealed: Array.from(state.grids[gid].revealed),
+              undoStack: state.grids[gid].undoStack.slice(-150)
+            };
+          });
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          console.warn('Sauvegarde localStorage ignorée :', err);
+        }
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 3. RÉFÉRENCES DOM                                                          */
+      /* -------------------------------------------------------------------------- */
+      const dom = {
+        metaThemeColor: document.getElementById('metaThemeColor'),
+        sheetViewport: document.getElementById('sheetViewport'),
+        gridWrapper: document.getElementById('gridWrapper'),
+        colHeadersRow: document.getElementById('colHeadersRow'),
+        rowHeadersCol: document.getElementById('rowHeadersCol'),
+        playfield: document.getElementById('playfield'),
+        cellsLayer: document.getElementById('cellsLayer'),
+        particleCanvas: document.getElementById('particleCanvas'),
+        activeGridTitle: document.getElementById('activeGridTitle'),
+        activeGridSubtitle: document.getElementById('activeGridSubtitle'),
+        footerZoneLabel: document.getElementById('footerZoneLabel'),
+        coordBadge: document.getElementById('coordBadge'),
+        scratchedCountText: document.getElementById('scratchedCountText'),
+        btnUndo: document.getElementById('btnUndo'),
+        btnBackupModal: document.getElementById('btnBackupModal'),
+        backupBackdrop: document.getElementById('backupBackdrop'),
+        btnCloseBackup: document.getElementById('btnCloseBackup'),
+        backupExportInput: document.getElementById('backupExportInput'),
+        backupTotalCount: document.getElementById('backupTotalCount'),
+        btnCopyCode: document.getElementById('btnCopyCode'),
+        backupImportInput: document.getElementById('backupImportInput'),
+        btnRestoreCode: document.getElementById('btnRestoreCode'),
+        btnAskResetGrid: document.getElementById('btnAskResetGrid'),
+        resetActiveLabel: document.getElementById('resetActiveLabel'),
+        confirmModal: document.getElementById('confirmModal'),
+        confirmTitle: document.getElementById('confirmTitle'),
+        confirmMessage: document.getElementById('confirmMessage'),
+        btnConfirmCancel: document.getElementById('btnConfirmCancel'),
+        btnConfirmOk: document.getElementById('btnConfirmOk'),
+        toastBanner: document.getElementById('toastBanner'),
+        tabCounts: {
+          grid1: document.getElementById('tabCount-grid1'),
+          grid2: document.getElementById('tabCount-grid2'),
+          grid3: document.getElementById('tabCount-grid3')
+        }
+      };
+
+      const particleCtx = dom.particleCanvas.getContext('2d');
+
+      /* -------------------------------------------------------------------------- */
+      /* 4. UTILITAIRES COORDONNÉES & EFFET DE PARTICULES MÉTALLIQUES               */
+      /* -------------------------------------------------------------------------- */
+      function coordKey(c, r) {
+        return COLS[c] + (r + 1);
+      }
+
+      function parseCoordKey(key) {
+        const colChar = key.charAt(0);
+        const rowNum = parseInt(key.slice(1), 10);
+        return { c: COLS.indexOf(colChar), r: rowNum - 1 };
+      }
+
+      const particles = [];
+      let particleAnimId = null;
+
+      function resizeParticleCanvas() {
+        const widthCss = NUM_COLS * state.cellSize;
+        const heightCss = NUM_ROWS * state.cellSize;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        dom.playfield.style.width = widthCss + 'px';
+        dom.playfield.style.height = heightCss + 'px';
+
+        dom.particleCanvas.width = Math.round(widthCss * dpr);
+        dom.particleCanvas.height = Math.round(heightCss * dpr);
+        dom.particleCanvas.style.width = widthCss + 'px';
+        dom.particleCanvas.style.height = heightCss + 'px';
+        particleCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function spawnCellParticles(c, r) {
+        const cs = state.cellSize;
+        const cx = (c + 0.5) * cs;
+        const cy = (r + 0.5) * cs;
+        const [tr, tg, tb] = GRIDS_DATA[state.activeGridId].particleTint;
+
+        for (let i = 0; i < 14; i++) {
+          if (particles.length > 120) break;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.8 + Math.random() * 2.4;
+          const shade = (Math.random() - 0.5) * 44;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * cs * 0.45,
+            y: cy + (Math.random() - 0.5) * cs * 0.45,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.7,
+            size: 1.8 + Math.random() * 2.5,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.28,
+            alpha: 0.95,
+            decay: 0.036 + Math.random() * 0.025,
+            color: `rgb(${Math.min(255, Math.max(110, Math.round(tr + shade)))}, ${Math.min(255, Math.max(110, Math.round(tg + shade)))}, ${Math.min(255, Math.max(110, Math.round(tb + shade)))})`
+          });
+        }
+
+        if (!particleAnimId) {
+          particleAnimId = requestAnimationFrame(stepParticles);
+        }
+      }
+
+      function stepParticles() {
+        const widthCss = NUM_COLS * state.cellSize;
+        const heightCss = NUM_ROWS * state.cellSize;
+        particleCtx.clearRect(0, 0, widthCss, heightCss);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.rot += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          particleCtx.save();
+          particleCtx.globalAlpha = p.alpha;
+          particleCtx.translate(p.x, p.y);
+          particleCtx.rotate(p.rot);
+          particleCtx.fillStyle = p.color;
+          particleCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          particleCtx.restore();
+        }
+
+        if (particles.length > 0) {
+          particleAnimId = requestAnimationFrame(stepParticles);
+        } else {
+          particleAnimId = null;
+        }
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 5. CONSTRUCTION DE LA GRILLE DOM (EN-TÊTES + 384 CASES)                    */
+      /* -------------------------------------------------------------------------- */
+      const colHdrElements = [];
+      const rowHdrElements = [];
+      const cellDomElements = new Array(TOTAL_CELLS);
+
+      function buildStaticGridStructure() {
+        const colFrag = document.createDocumentFragment();
+        for (let c = 0; c < NUM_COLS; c++) {
+          const div = document.createElement('div');
+          div.className = 'col-hdr';
+          div.textContent = COLS[c];
+          colFrag.appendChild(div);
+          colHdrElements.push(div);
+        }
+        dom.colHeadersRow.appendChild(colFrag);
+
+        const rowFrag = document.createDocumentFragment();
+        for (let r = 0; r < NUM_ROWS; r++) {
+          const div = document.createElement('div');
+          div.className = 'row-hdr';
+          div.textContent = String(r + 1);
+          rowFrag.appendChild(div);
+          rowHdrElements.push(div);
+        }
+        dom.rowHeadersCol.appendChild(rowFrag);
+
+        const cellsFrag = document.createDocumentFragment();
+        for (let r = 0; r < NUM_ROWS; r++) {
+          for (let c = 0; c < NUM_COLS; c++) {
+            const idx = r * NUM_COLS + c;
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell';
+            cell.dataset.c = String(c);
+            cell.dataset.r = String(r);
+            cell.dataset.key = coordKey(c, r);
+            cellsFrag.appendChild(cell);
+            cellDomElements[idx] = cell;
+          }
+        }
+        dom.cellsLayer.appendChild(cellsFrag);
+      }
+
+      // Remplit les 384 cases pour la grille active (lettres + barres internes + pellicule métallique)
+      function renderActiveGridCells() {
+        const gid = state.activeGridId;
+        const gridDef = GRIDS_DATA[gid];
+        const revealedSet = state.grids[gid].revealed;
+
+        for (let r = 0; r < NUM_ROWS; r++) {
+          for (let c = 0; c < NUM_COLS; c++) {
+            const idx = r * NUM_COLS + c;
+            const key = coordKey(c, r);
+            const cellEl = cellDomElements[idx];
+            const isRevealed = revealedSet.has(key);
+
+            cellEl.className = isRevealed ? 'grid-cell is-revealed' : 'grid-cell';
+            cellEl.innerHTML = '';
+
+            // Contenu révélé : lettre Serif + barres internes
+            const data = gridDef.cells[key];
+            if (data) {
+              const span = document.createElement('span');
+              span.className = 'cell-letter';
+              span.textContent = data.ch;
+              cellEl.appendChild(span);
+
+              if (data.bars && data.bars.length) {
+                for (let b = 0; b < data.bars.length; b++) {
+                  const bar = document.createElement('span');
+                  bar.className = 'word-bar word-bar-' + data.bars[b];
+                  cellEl.appendChild(bar);
+                }
+              }
+            }
+
+            // Couche métallisée à gratter (masquée si déjà révélée)
+            const foil = document.createElement('div');
+            foil.className = 'cell-foil';
+            const coordSpan = document.createElement('span');
+            coordSpan.className = 'foil-coord';
+            coordSpan.textContent = key;
+            foil.appendChild(coordSpan);
+            cellEl.appendChild(foil);
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 6. SURBRILLANCE EN-TÊTES + GRATTAGE INSTANTANÉ 1-CLIC ANTI-DÉFILEMENT      */
+      /* -------------------------------------------------------------------------- */
+      let highlightedCol = -1;
+      let highlightedRow = -1;
+
+      function setActiveHeaderHighlight(c, r) {
+        if (highlightedCol !== c) {
+          if (highlightedCol >= 0 && colHdrElements[highlightedCol]) {
+            colHdrElements[highlightedCol].classList.remove('hdr-active');
+          }
+          highlightedCol = c;
+          if (c >= 0 && colHdrElements[c]) {
+            colHdrElements[c].classList.add('hdr-active');
+          }
+        }
+
+        if (highlightedRow !== r) {
+          if (highlightedRow >= 0 && rowHdrElements[highlightedRow]) {
+            rowHdrElements[highlightedRow].classList.remove('hdr-active');
+          }
+          highlightedRow = r;
+          if (r >= 0 && rowHdrElements[r]) {
+            rowHdrElements[r].classList.add('hdr-active');
+          }
+        }
+
+        if (c >= 0 && r >= 0) {
+          dom.coordBadge.textContent = 'Case ' + coordKey(c, r);
+          dom.coordBadge.style.borderColor = GRIDS_DATA[state.activeGridId].themeColor;
+          dom.coordBadge.style.color = GRIDS_DATA[state.activeGridId].themeColor;
+        } else {
+          dom.coordBadge.textContent = 'Case —';
+          dom.coordBadge.style.borderColor = '';
+          dom.coordBadge.style.color = '';
+        }
+      }
+
+      // Révèle instantanément une seule case avec animation CSS 250ms + particules + vibration
+      function scratchCellInstantly(cellEl) {
+        const c = parseInt(cellEl.dataset.c, 10);
+        const r = parseInt(cellEl.dataset.r, 10);
+        const key = cellEl.dataset.key;
+        const gid = state.activeGridId;
+        const gState = state.grids[gid];
+
+        setActiveHeaderHighlight(c, r);
+
+        if (gState.revealed.has(key)) return;
+
+        gState.revealed.add(key);
+        gState.undoStack.push(key);
+
+        // Vibration tactile discrète sur smartphone compatible
+        try {
+          if (navigator.vibrate) navigator.vibrate(15);
+        } catch (_) {}
+
+        // Animation diagonale d'arrachage de la pellicule sur ~250ms
+        const foil = cellEl.querySelector('.cell-foil');
+        if (foil) {
+          foil.classList.add('is-peeling');
+          const finishPeel = () => {
+            cellEl.classList.add('is-revealed');
+            foil.classList.remove('is-peeling');
+          };
+          foil.addEventListener('animationend', finishPeel, { once: true });
+          // Filet de sécurité si l'onglet change pendant les 250ms
+          setTimeout(() => {
+            if (gState.revealed.has(key) && state.activeGridId === gid) {
+              finishPeel();
+            }
+          }, 290);
+        } else {
+          cellEl.classList.add('is-revealed');
+        }
+
+        cellEl.classList.remove('just-revealed');
+        void cellEl.offsetWidth;
+        cellEl.classList.add('just-revealed');
+
+        spawnCellParticles(c, r);
+        updateCountersAndControls();
+        saveToStorage();
+      }
+
+      // Protection contre les clics accidentels pendant un défilement tactile (< 8px de mouvement)
+      let tapTracker = null;
+
+      dom.cellsLayer.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        const cellEl = e.target.closest('.grid-cell');
+        if (!cellEl) return;
+
+        tapTracker = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          movedTooMuch: false,
+          cellEl
+        };
+      });
+
+      dom.cellsLayer.addEventListener('pointermove', (e) => {
+        // Sur ordinateur, surbrillance dynamique de la ligne/colonne survolée
+        if (e.pointerType === 'mouse') {
+          const hovered = e.target.closest('.grid-cell');
+          if (hovered) {
+            setActiveHeaderHighlight(parseInt(hovered.dataset.c, 10), parseInt(hovered.dataset.r, 10));
+          }
+        }
+
+        if (!tapTracker || tapTracker.pointerId !== e.pointerId) return;
+        const dist = Math.hypot(e.clientX - tapTracker.startX, e.clientY - tapTracker.startY);
+        if (dist >= TAP_MOVE_THRESHOLD_PX) {
+          tapTracker.movedTooMuch = true;
+        }
+      });
+
+      dom.cellsLayer.addEventListener('pointerup', (e) => {
+        if (!tapTracker || tapTracker.pointerId !== e.pointerId) return;
+        const dist = Math.hypot(e.clientX - tapTracker.startX, e.clientY - tapTracker.startY);
+        const isCleanTap = !tapTracker.movedTooMuch && dist < TAP_MOVE_THRESHOLD_PX;
+        const targetCell = tapTracker.cellEl;
+        tapTracker = null;
+
+        if (isCleanTap && targetCell) {
+          scratchCellInstantly(targetCell);
+        }
+      });
+
+      dom.cellsLayer.addEventListener('pointercancel', () => {
+        tapTracker = null;
+      });
+
+      dom.cellsLayer.addEventListener('pointerleave', (e) => {
+        if (e.pointerType === 'mouse') {
+          setActiveHeaderHighlight(-1, -1);
+        }
+      });
+
+      /* -------------------------------------------------------------------------- */
+      /* 7. ZOOM, THÈMES, COMPTEURS ET ANNULATION                                   */
+      /* -------------------------------------------------------------------------- */
+      function computeCellSizeForPreset(preset) {
+        if (preset === 'global') {
+          const vw = dom.sheetViewport.clientWidth || window.innerWidth;
+          const availableW = vw - 26 - 26;
+          return Math.max(14, Math.min(28, Math.floor(availableW / NUM_COLS)));
+        }
+        if (preset === 'grand') return 48;
+        return 36; // 'confort' par défaut
+      }
+
+      function setZoomPreset(preset, keepCenter = true) {
+        const oldCs = state.cellSize;
+        state.zoomPreset = preset;
+        const newCs = computeCellSizeForPreset(preset);
+
+        const vp = dom.sheetViewport;
+        const centerRatioX = (vp.scrollLeft + vp.clientWidth / 2) / Math.max(1, NUM_COLS * oldCs);
+        const centerRatioY = (vp.scrollTop + vp.clientHeight / 2) / Math.max(1, NUM_ROWS * oldCs);
+
+        state.cellSize = newCs;
+
+        const hdrW = newCs < 20 ? 22 : 28;
+        const hdrH = newCs < 20 ? 20 : 26;
+        document.documentElement.style.setProperty('--cell-size', newCs + 'px');
+        document.documentElement.style.setProperty('--hdr-w', hdrW + 'px');
+        document.documentElement.style.setProperty('--hdr-h', hdrH + 'px');
+
+        dom.gridWrapper.classList.toggle('zoom-global-compact', newCs < 22);
+
+        document.querySelectorAll('.zoom-btn').forEach((btn) => {
+          if (btn.dataset.zoom === preset) {
+            btn.className = 'zoom-btn px-2.5 py-2 rounded-lg text-xs font-semibold bg-slate-600 text-white shadow transition-all';
+          } else {
+            btn.className = 'zoom-btn px-2.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white transition-all';
+          }
+        });
+
+        resizeParticleCanvas();
+
+        if (keepCenter && preset !== 'global') {
+          vp.scrollLeft = Math.max(0, centerRatioX * (NUM_COLS * newCs) - vp.clientWidth / 2);
+          vp.scrollTop = Math.max(0, centerRatioY * (NUM_ROWS * newCs) - vp.clientHeight / 2);
+        } else if (preset === 'global') {
+          vp.scrollLeft = 0;
+          vp.scrollTop = 0;
+        }
+
+        saveToStorage();
+      }
+
+      function updateCountersAndControls() {
+        // Met à jour le compteur sur chacun des 3 onglets
+        Object.keys(GRIDS_DATA).forEach((gid) => {
+          const count = state.grids[gid].revealed.size;
+          if (dom.tabCounts[gid]) {
+            dom.tabCounts[gid].textContent = String(count);
+          }
+        });
+
+        // Met à jour le badge de la grille active et le bouton Annuler
+        const activeState = state.grids[state.activeGridId];
+        const activeCount = activeState.revealed.size;
+        dom.scratchedCountText.textContent = activeCount <= 1
+          ? `${activeCount} grattée`
+          : `${activeCount} grattées`;
+
+        dom.btnUndo.disabled = activeState.undoStack.length === 0;
+      }
+
+      function applyThemeAndTabsUI() {
+        const gridDef = GRIDS_DATA[state.activeGridId];
+        const root = document.documentElement.style;
+        root.setProperty('--theme-color', gridDef.themeColor);
+        root.setProperty('--theme-bg-soft', gridDef.themeSoft);
+        root.setProperty('--foil-c1', gridDef.foilPalette[0]);
+        root.setProperty('--foil-c2', gridDef.foilPalette[1]);
+        root.setProperty('--foil-c3', gridDef.foilPalette[2]);
+        root.setProperty('--foil-c4', gridDef.foilPalette[3]);
+
+        if (dom.metaThemeColor) {
+          dom.metaThemeColor.setAttribute('content', gridDef.themeColor);
+        }
+
+        dom.activeGridTitle.textContent = gridDef.title;
+        dom.activeGridSubtitle.textContent = gridDef.subtitle;
+        dom.footerZoneLabel.textContent = gridDef.subtitle;
+        dom.resetActiveLabel.textContent = `🗑️ Remettre à neuf « ${gridDef.title} »`;
+
+        document.querySelectorAll('.grid-tab').forEach((btn) => {
+          const isSelected = btn.dataset.grid === state.activeGridId;
+          btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+          if (isSelected) {
+            btn.className = 'grid-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-center transition-all duration-150 bg-white shadow-sm text-slate-950 ring-2';
+            btn.style.setProperty('--tw-ring-color', gridDef.themeColor);
+          } else {
+            btn.className = 'grid-tab flex flex-col items-center justify-center py-1.5 px-1 rounded-lg text-center transition-all duration-150 text-slate-600 hover:text-slate-900';
+            btn.style.removeProperty('--tw-ring-color');
+          }
+        });
+      }
+
+      function switchGrid(newGridId) {
+        if (!GRIDS_DATA[newGridId] || newGridId === state.activeGridId) return;
+        state.activeGridId = newGridId;
+        particles.length = 0;
+        setActiveHeaderHighlight(-1, -1);
+        applyThemeAndTabsUI();
+        renderActiveGridCells();
+        updateCountersAndControls();
+        saveToStorage();
+      }
+
+      function undoLastScratch() {
+        const gState = state.grids[state.activeGridId];
+        if (!gState.undoStack.length) return;
+
+        const lastKey = gState.undoStack.pop();
+        gState.revealed.delete(lastKey);
+
+        const { c, r } = parseCoordKey(lastKey);
+        if (c >= 0 && r >= 0) {
+          const cellEl = cellDomElements[r * NUM_COLS + c];
+          if (cellEl) {
+            cellEl.classList.remove('is-revealed', 'just-revealed');
+            const foil = cellEl.querySelector('.cell-foil');
+            if (foil) foil.classList.remove('is-peeling');
+          }
+          setActiveHeaderHighlight(c, r);
+        }
+
+        try {
+          if (navigator.vibrate) navigator.vibrate(10);
+        } catch (_) {}
+
+        updateCountersAndControls();
+        saveToStorage();
+        showToast(`Case ${lastKey} recouverte`);
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 8. SAUVEGARDE / RESTAURATION PAR CODE COMPACT & RÉINITIALISATION           */
+      /* -------------------------------------------------------------------------- */
+      function generateBackupCode() {
+        const p1 = Array.from(state.grids.grid1.revealed).sort().join(',');
+        const p2 = Array.from(state.grids.grid2.revealed).sort().join(',');
+        const p3 = Array.from(state.grids.grid3.revealed).sort().join(',');
+        return `V1|1:${p1}|2:${p2}|3:${p3}`;
+      }
+
+      function parseAndRestoreBackupCode(rawText) {
+        const cleaned = (rawText || '').replace(/\s+/g, '').toUpperCase();
+        if (!cleaned.startsWith('V1|')) {
+          return { ok: false, error: 'Code invalide : il doit commencer par « V1| ».' };
+        }
+
+        const parts = cleaned.split('|').slice(1);
+        const restored = { grid1: [], grid2: [], grid3: [] };
+        const mapByNum = { '1': 'grid1', '2': 'grid2', '3': 'grid3' };
+        let matchedAnySection = false;
+
+        for (let i = 0; i < parts.length; i++) {
+          const seg = parts[i];
+          const colonIdx = seg.indexOf(':');
+          if (colonIdx === -1) continue;
+          const num = seg.slice(0, colonIdx);
+          const gid = mapByNum[num];
+          if (!gid) continue;
+
+          matchedAnySection = true;
+          const listStr = seg.slice(colonIdx + 1);
+          if (!listStr) continue;
+
+          const items = listStr.split(',');
+          for (let j = 0; j < items.length; j++) {
+            const coord = items[j];
+            if (COORD_REGEX.test(coord)) {
+              restored[gid].push(coord);
+            }
+          }
+        }
+
+        if (!matchedAnySection) {
+          return { ok: false, error: 'Format du code non reconnu.' };
+        }
+
+        Object.keys(restored).forEach((gid) => {
+          const unique = Array.from(new Set(restored[gid]));
+          state.grids[gid].revealed = new Set(unique);
+          state.grids[gid].undoStack = unique.slice();
+        });
+
+        renderActiveGridCells();
+        updateCountersAndControls();
+        saveToStorage();
+
+        const total = restored.grid1.length + restored.grid2.length + restored.grid3.length;
+        return { ok: true, total };
+      }
+
+      function copyTextSafely(text) {
+        try {
+          dom.backupExportInput.value = text;
+          dom.backupExportInput.focus();
+          dom.backupExportInput.select();
+          dom.backupExportInput.setSelectionRange(0, text.length);
+          const success = document.execCommand('copy');
+          if (success) return true;
+        } catch (_) {}
+
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        return false;
+      }
+
+      function openBackupModal() {
+        const code = generateBackupCode();
+        const total =
+          state.grids.grid1.revealed.size +
+          state.grids.grid2.revealed.size +
+          state.grids.grid3.revealed.size;
+
+        dom.backupExportInput.value = code;
+        dom.backupTotalCount.textContent = total <= 1
+          ? `${total} case au total`
+          : `${total} cases au total`;
+        dom.backupImportInput.value = '';
+
+        dom.backupBackdrop.classList.remove('hidden');
+        dom.backupBackdrop.classList.add('flex');
+      }
+
+      function closeBackupModal() {
+        dom.backupBackdrop.classList.add('hidden');
+        dom.backupBackdrop.classList.remove('flex');
+      }
+
+      let confirmCallback = null;
+
+      function openConfirmModal(title, message, okLabel, onConfirm) {
+        dom.confirmTitle.textContent = title;
+        dom.confirmMessage.textContent = message;
+        dom.btnConfirmOk.textContent = okLabel;
+        confirmCallback = onConfirm;
+        dom.confirmModal.classList.remove('hidden');
+        dom.confirmModal.classList.add('flex');
+      }
+
+      function closeConfirmModal() {
+        dom.confirmModal.classList.add('hidden');
+        dom.confirmModal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function showToast(msg) {
+        dom.toastBanner.textContent = msg;
+        dom.toastBanner.style.opacity = '1';
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          dom.toastBanner.style.opacity = '0';
+        }, 2100);
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 9. ÉCOUTEURS D'INTERFACE                                                   */
+      /* -------------------------------------------------------------------------- */
+      document.querySelectorAll('.grid-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchGrid(btn.dataset.grid));
+      });
+
+      document.querySelectorAll('.zoom-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setZoomPreset(btn.dataset.zoom, true));
+      });
+
+      dom.btnUndo.addEventListener('click', undoLastScratch);
+      dom.btnBackupModal.addEventListener('click', openBackupModal);
+      dom.btnCloseBackup.addEventListener('click', closeBackupModal);
+      dom.backupBackdrop.addEventListener('click', (e) => {
+        if (e.target === dom.backupBackdrop) closeBackupModal();
+      });
+
+      dom.btnCopyCode.addEventListener('click', () => {
+        const copied = copyTextSafely(dom.backupExportInput.value);
+        showToast(copied ? 'Code de sauvegarde copié !' : 'Sélectionnez le code pour le copier');
+      });
+
+      dom.btnRestoreCode.addEventListener('click', () => {
+        const raw = dom.backupImportInput.value.trim();
+        if (!raw) {
+          showToast('Collez d\'abord un code de sauvegarde');
+          return;
+        }
+        const res = parseAndRestoreBackupCode(raw);
+        if (res.ok) {
+          closeBackupModal();
+          showToast(`Progression restaurée (${res.total} cases)`);
+        } else {
+          showToast(res.error);
+        }
+      });
+
+      dom.btnAskResetGrid.addEventListener('click', () => {
+        closeBackupModal();
+        const gridDef = GRIDS_DATA[state.activeGridId];
+        openConfirmModal(
+          'Réinitialiser cette grille ?',
+          `Toutes les cases de « ${gridDef.title} » seront recouvertes d'une pellicule neuve. Les deux autres grilles ne seront pas touchées.`,
+          'Réinitialiser',
+          () => {
+            const gState = state.grids[state.activeGridId];
+            gState.revealed.clear();
+            gState.undoStack = [];
+            renderActiveGridCells();
+            updateCountersAndControls();
+            saveToStorage();
+            showToast(`« ${gridDef.title} » remise à neuf`);
+          }
+        );
+      });
+
+      dom.btnConfirmCancel.addEventListener('click', closeConfirmModal);
+      dom.confirmModal.addEventListener('click', (e) => {
+        if (e.target === dom.confirmModal) closeConfirmModal();
+      });
+      dom.btnConfirmOk.addEventListener('click', () => {
+        const fn = confirmCallback;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.zoomPreset === 'global') {
+            setZoomPreset('global', false);
+          } else {
+            resizeParticleCanvas();
+          }
+        }, 120);
+      });
+
+      /* -------------------------------------------------------------------------- */
+      /* 10. INITIALISATION                                                         */
+      /* -------------------------------------------------------------------------- */
+      function init() {
+        const hasSavedState = (() => {
+          try { return Boolean(localStorage.getItem(STORAGE_KEY)); } catch (_) { return false; }
+        })();
+
+        loadFromStorage();
+        buildStaticGridStructure();
+        applyThemeAndTabsUI();
+        renderActiveGridCells();
+        setZoomPreset(state.zoomPreset, false);
+        updateCountersAndControls();
+
+        // Au tout premier lancement en zoom Confort, centre la vue sur le cœur des mots
+        if (!hasSavedState && state.zoomPreset === 'confort') {
+          requestAnimationFrame(() => {
+            const vp = dom.sheetViewport;
+            vp.scrollLeft = Math.max(0, (12 * state.cellSize) - vp.clientWidth / 2);
+            vp.scrollTop = Math.max(0, (7 * state.cellSize) - vp.clientHeight / 2);
+          });
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
