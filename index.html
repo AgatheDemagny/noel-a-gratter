@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Noël à gratter" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="theme-color" id="metaThemeColor" content="#14532d" />
+  <meta name="theme-color" id="metaThemeColor" content="#0f3d2e" />
   <link rel="icon" type="image/png" href="icon.png" />
   <link rel="apple-touch-icon" href="icon.png" />
   <title>Noël à gratter</title>
@@ -317,12 +317,24 @@
 
     /* ================= ÉCRAN D'ACCUEIL FESTIF « NOËL À GRATTER » ================= */
     .welcome-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: max(20px, env(safe-area-inset-top)) 14px max(28px, env(safe-area-inset-bottom));
       background:
         radial-gradient(circle at 18% 12%, rgba(250, 204, 21, 0.14) 0%, transparent 42%),
         radial-gradient(circle at 85% 88%, rgba(220, 38, 38, 0.16) 0%, transparent 46%),
         linear-gradient(165deg, #0b2e19 0%, #14532d 52%, #0c351e 100%);
       overflow-y: auto;
+      overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       transition: opacity 260ms ease, visibility 260ms ease;
     }
 
@@ -333,11 +345,36 @@
     }
 
     .welcome-card {
+      margin: auto 0;
+      flex-shrink: 0;
       background: linear-gradient(180deg, #fffdf7 0%, #fbf6ea 100%);
       border: 1.5px solid rgba(212, 175, 55, 0.55);
       box-shadow:
         0 24px 50px rgba(0, 0, 0, 0.38),
         inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Espacements légèrement resserrés sur petit écran pour afficher le titre et le début dès l'ouverture */
+    @media (max-width: 600px) {
+      .welcome-card {
+        padding: 16px 15px 18px;
+        border-radius: 20px;
+      }
+
+      .welcome-header {
+        margin-bottom: 10px;
+      }
+
+      .welcome-logo {
+        width: 58px;
+        height: 58px;
+        margin-bottom: 8px;
+      }
+
+      .welcome-story {
+        font-size: 13px;
+        line-height: 1.5;
+      }
     }
 
     /* Flocons de neige subtils en arrière-plan */
@@ -373,7 +410,7 @@
 
   <!-- ================= ÉCRAN D'ACCUEIL / BIENVENUE « NOËL À GRATTER » ================= -->
   <section id="welcomeScreen" aria-label="Bienvenue dans Noël à gratter"
-    class="welcome-overlay fixed inset-0 z-50 flex flex-col items-center justify-start sm:justify-center px-3.5 py-6 sm:py-8">
+    class="welcome-overlay z-50">
 
     <!-- Flocons décoratifs légers -->
     <span class="snowflake text-sm" style="left: 8%; animation-duration: 11s; animation-delay: 0s;">❄</span>
@@ -383,11 +420,11 @@
     <span class="snowflake text-sm" style="left: 89%; animation-duration: 10.5s; animation-delay: 1.7s;">✦</span>
 
     <!-- Carte chaleureuse crème & or -->
-    <div class="welcome-card relative z-10 w-full max-w-lg rounded-3xl p-5 sm:p-7 my-auto text-slate-800">
+    <div class="welcome-card relative z-10 w-full max-w-lg rounded-3xl p-5 sm:p-7 text-slate-800">
 
       <!-- Logo vectoriel festif + Titre -->
-      <div class="flex flex-col items-center text-center mb-4">
-        <div class="w-20 h-20 rounded-2xl shadow-lg mb-3 overflow-hidden ring-2 ring-amber-400/70">
+      <div class="welcome-header flex flex-col items-center text-center mb-4">
+        <div class="welcome-logo w-20 h-20 rounded-2xl shadow-lg mb-3 overflow-hidden ring-2 ring-amber-400/70">
           <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Noël à gratter">
             <defs>
               <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
@@ -434,7 +471,7 @@
       </div>
 
       <!-- Histoire d'introduction -->
-      <div class="space-y-3 text-[13.5px] sm:text-sm leading-relaxed text-slate-700 select-text">
+      <div class="welcome-story space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-sm leading-relaxed text-slate-700 select-text">
         <p>
           Tranquillement affalée dans votre canapé à ne rien faire, vous tombez sur une énième vidéo de Noël. Lassée, vous scrollez sans y prêter vraiment attention. Après un court temps de pause, vous regardez autour de vous : les plaids ont envahi chaque coin de la maison, le chocolat chaud dégouline de votre tasse sur la table basse et le chauffage tourne à plein régime. Mince, l’hiver s’est installé sans que vous ne vous en rendiez compte et vous réalisez que nous sommes déjà le 1er décembre !
         </p>
@@ -1484,8 +1521,11 @@
         updateWelcomeScreenButton();
         dom.welcomeScreen.classList.remove('is-hidden');
         dom.welcomeScreen.scrollTop = 0;
+        requestAnimationFrame(() => {
+          dom.welcomeScreen.scrollTop = 0;
+        });
         if (dom.metaThemeColor) {
-          dom.metaThemeColor.setAttribute('content', '#14532d');
+          dom.metaThemeColor.setAttribute('content', '#0f3d2e');
         }
       }
 
