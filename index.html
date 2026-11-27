@@ -2,13 +2,15 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <meta name="theme-color" id="metaThemeColor" content="#15803d" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Grilles Grattage" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Noël à gratter" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>Grilles d'enquête à gratter</title>
+  <meta name="theme-color" id="metaThemeColor" content="#14532d" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <title>Noël à gratter</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -312,9 +314,174 @@
       font-family: Georgia, 'Times New Roman', Times, serif;
       letter-spacing: 0.03em;
     }
+
+    /* ================= ÉCRAN D'ACCUEIL FESTIF « NOËL À GRATTER » ================= */
+    .welcome-overlay {
+      background:
+        radial-gradient(circle at 18% 12%, rgba(250, 204, 21, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 85% 88%, rgba(220, 38, 38, 0.16) 0%, transparent 46%),
+        linear-gradient(165deg, #0b2e19 0%, #14532d 52%, #0c351e 100%);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: opacity 260ms ease, visibility 260ms ease;
+    }
+
+    .welcome-overlay.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-card {
+      background: linear-gradient(180deg, #fffdf7 0%, #fbf6ea 100%);
+      border: 1.5px solid rgba(212, 175, 55, 0.55);
+      box-shadow:
+        0 24px 50px rgba(0, 0, 0, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    /* Flocons de neige subtils en arrière-plan */
+    @keyframes snowDrift {
+      0% {
+        transform: translateY(-10vh) translateX(0);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.65;
+      }
+      85% {
+        opacity: 0.55;
+      }
+      100% {
+        transform: translateY(105vh) translateX(18px);
+        opacity: 0;
+      }
+    }
+
+    .snowflake {
+      position: fixed;
+      top: -10vh;
+      color: rgba(255, 255, 255, 0.72);
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      animation: snowDrift linear infinite;
+    }
   </style>
 </head>
 <body class="flex flex-col h-full w-full">
+
+  <!-- ================= ÉCRAN D'ACCUEIL / BIENVENUE « NOËL À GRATTER » ================= -->
+  <section id="welcomeScreen" aria-label="Bienvenue dans Noël à gratter"
+    class="welcome-overlay fixed inset-0 z-50 flex flex-col items-center justify-start sm:justify-center px-3.5 py-6 sm:py-8">
+
+    <!-- Flocons décoratifs légers -->
+    <span class="snowflake text-sm" style="left: 8%; animation-duration: 11s; animation-delay: 0s;">❄</span>
+    <span class="snowflake text-xs" style="left: 24%; animation-duration: 14s; animation-delay: 2.5s;">✦</span>
+    <span class="snowflake text-base" style="left: 48%; animation-duration: 12.5s; animation-delay: 1s;">❄</span>
+    <span class="snowflake text-xs" style="left: 72%; animation-duration: 15s; animation-delay: 3.8s;">❄</span>
+    <span class="snowflake text-sm" style="left: 89%; animation-duration: 10.5s; animation-delay: 1.7s;">✦</span>
+
+    <!-- Carte chaleureuse crème & or -->
+    <div class="welcome-card relative z-10 w-full max-w-lg rounded-3xl p-5 sm:p-7 my-auto text-slate-800">
+
+      <!-- Logo vectoriel festif + Titre -->
+      <div class="flex flex-col items-center text-center mb-4">
+        <div class="w-20 h-20 rounded-2xl shadow-lg mb-3 overflow-hidden ring-2 ring-amber-400/70">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Noël à gratter">
+            <defs>
+              <linearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#166534"/>
+                <stop offset="100%" stop-color="#0b2e19"/>
+              </linearGradient>
+              <linearGradient id="logoGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="50%" stop-color="#d97706"/>
+                <stop offset="100%" stop-color="#fef08a"/>
+              </linearGradient>
+              <linearGradient id="logoFoil" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f1f5f9"/>
+                <stop offset="50%" stop-color="#cbd5e1"/>
+                <stop offset="100%" stop-color="#94a3b8"/>
+              </linearGradient>
+            </defs>
+            <rect width="120" height="120" rx="24" fill="url(#logoBg)"/>
+            <rect x="6" y="6" width="108" height="108" rx="19" fill="none" stroke="url(#logoGold)" stroke-width="2.5"/>
+            <!-- Mini grille à gratter stylisée -->
+            <rect x="24" y="34" width="72" height="60" rx="10" fill="#fffdf7" stroke="url(#logoGold)" stroke-width="2"/>
+            <!-- Cases grattées / métallisées -->
+            <rect x="30" y="40" width="18" height="18" rx="3" fill="#dc2626"/>
+            <text x="39" y="54" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="13" fill="#ffffff">24</text>
+            <rect x="51" y="40" width="18" height="18" rx="3" fill="url(#logoFoil)"/>
+            <rect x="72" y="40" width="18" height="18" rx="3" fill="url(#logoFoil)"/>
+            <rect x="30" y="61" width="18" height="18" rx="3" fill="url(#logoFoil)"/>
+            <rect x="51" y="61" width="18" height="18" rx="3" fill="#15803d"/>
+            <text x="60" y="75" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="13" fill="#fef08a">★</text>
+            <rect x="72" y="61" width="18" height="18" rx="3" fill="url(#logoFoil)"/>
+            <!-- Ruban cadeau & étoile -->
+            <path d="M60 16 L63.5 23.5 L72 24.5 L65.5 30 L67.2 38 L60 33.8 L52.8 38 L54.5 30 L48 24.5 L56.5 23.5 Z" fill="url(#logoGold)"/>
+            <circle cx="22" cy="22" r="2.2" fill="#fde68a" opacity="0.85"/>
+            <circle cx="98" cy="24" r="2.5" fill="#fde68a" opacity="0.85"/>
+          </svg>
+        </div>
+
+        <h1 class="sheet-title-serif text-2xl sm:text-3xl font-bold text-[#14532d] leading-tight">
+          🎄 Noël à gratter
+        </h1>
+        <p class="text-xs sm:text-sm font-medium text-amber-800/90 mt-1">
+          Calendrier d’enquête — 24 jours avant Noël
+        </p>
+      </div>
+
+      <!-- Histoire d'introduction -->
+      <div class="space-y-3 text-[13.5px] sm:text-sm leading-relaxed text-slate-700 select-text">
+        <p>
+          Tranquillement affalée dans votre canapé à ne rien faire, vous tombez sur une énième vidéo de Noël. Lassée, vous scrollez sans y prêter vraiment attention. Après un court temps de pause, vous regardez autour de vous : les plaids ont envahi chaque coin de la maison, le chocolat chaud dégouline de votre tasse sur la table basse et le chauffage tourne à plein régime. Mince, l’hiver s’est installé sans que vous ne vous en rendiez compte et vous réalisez que nous sommes déjà le 1er décembre !
+        </p>
+
+        <p>
+          Impossible de se détendre alors que vous n’avez encore rien acheté pour personne ! Ni une, ni deux, vous troquez vos crocs pour une paire de baskets et enfilez un pantalon. Vous savez qu’il va falloir sortir faire les magasins pour survivre à ce nouveau Noël.
+        </p>
+
+        <p>
+          La première étape de votre parcours est très simple : bouclez votre <strong class="font-bold text-slate-900">CEINTURE</strong> pour vous rendre au centre commercial au plus vite, il est encore tôt !
+        </p>
+
+        <p>
+          Votre mission est claire : se rendre au centre commercial pour dégoter un maximum de superbes cadeaux pour vous et votre foyer. Gardez en tête que certains cadeaux vous éloigneront de votre objectif qui est de rentrer à temps, ou plutôt, le plus vite possible. D’ailleurs, plus vite vous serez rentrée chez vous, meilleur sera votre « score ». Dans tous les cas, il sera toujours possible de revenir en arrière pour récupérer les cadeaux de dernière minute.
+        </p>
+
+        <p class="font-medium text-emerald-950">
+          Pour résumer ce challenge : 3 grilles de mots pour récupérer 24 cadeaux, le tout en 24 jours avant Noël.
+        </p>
+
+        <p class="font-bold text-[#b91c1c] text-center pt-0.5">
+          Bonne chance !
+        </p>
+      </div>
+
+      <!-- Bandeau résumé 3 pastilles -->
+      <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 mt-4">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-900/10 text-emerald-900 border border-emerald-800/20">
+          3 grilles
+        </span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-900 border border-amber-600/25">
+          24 cadeaux
+        </span>
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-700/10 text-rose-900 border border-rose-700/20">
+          24 jours
+        </span>
+      </div>
+
+      <!-- Bouton principal festif -->
+      <div class="mt-5 pt-1">
+        <button id="btnStartAdventure" type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#b91c1c] hover:brightness-105 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-red-900/25 border border-amber-300/40 transition-all">
+          Commencer l’aventure 🎁
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- ================= EN-TÊTE COMPACT & SÉLECTEUR DES 3 ZONES ================= -->
   <header class="bg-white border-b border-slate-200 shadow-sm z-40 shrink-0">
@@ -354,11 +521,16 @@
 
       <!-- Bandeau d'état : Titre de la fiche + dernière case touchée + compteur -->
       <div class="flex items-center justify-between gap-2 mt-1.5 px-1">
-        <div class="flex items-baseline gap-2 min-w-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <button id="btnOpenWelcome" type="button" title="Revenir à l'écran d'accueil"
+            class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 active:scale-95 text-emerald-900 border border-emerald-200 transition-all">
+            <span>🎄</span>
+            <span>Accueil</span>
+          </button>
           <h1 id="activeGridTitle" class="sheet-title-serif font-bold text-sm sm:text-base truncate" style="color: var(--theme-color);">
             CENTRE COMMERCIAL 1
           </h1>
-          <span id="activeGridSubtitle" class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full"
+          <span id="activeGridSubtitle" class="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded-full shrink-0"
             style="background-color: var(--theme-bg-soft); color: var(--theme-color);">
             Zone Verte
           </span>
@@ -516,6 +688,21 @@
             class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold transition-colors">
             <span id="resetActiveLabel">🗑️ Remettre à neuf « Centre Commercial 1 »</span>
             <span>→</span>
+          </button>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 4. Télécharger le logo icon.png pour le raccourci téléphone / GitHub Pages -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-slate-800">4. Logo pour le raccourci téléphone</div>
+          <p class="text-[11px] text-slate-500 leading-snug">
+            Téléchargez <span class="font-mono font-semibold">icon.png</span> et placez-le à côté de <span class="font-mono font-semibold">index.html</span> sur GitHub pour afficher l’icône « Noël à gratter » sur votre écran d’accueil.
+          </p>
+          <button id="btnDownloadIcon" type="button"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition-colors">
+            <span>🖼️ Télécharger le logo (icon.png)</span>
+            <span>↓</span>
           </button>
         </div>
       </div>
@@ -833,6 +1020,10 @@
       /* 3. RÉFÉRENCES DOM                                                          */
       /* -------------------------------------------------------------------------- */
       const dom = {
+        welcomeScreen: document.getElementById('welcomeScreen'),
+        btnStartAdventure: document.getElementById('btnStartAdventure'),
+        btnOpenWelcome: document.getElementById('btnOpenWelcome'),
+        btnDownloadIcon: document.getElementById('btnDownloadIcon'),
         metaThemeColor: document.getElementById('metaThemeColor'),
         sheetViewport: document.getElementById('sheetViewport'),
         gridWrapper: document.getElementById('gridWrapper'),
@@ -1267,6 +1458,163 @@
           : `${activeCount} grattées`;
 
         dom.btnUndo.disabled = activeState.undoStack.length === 0;
+        updateWelcomeScreenButton();
+      }
+
+      function getTotalScratchedCount() {
+        return (
+          state.grids.grid1.revealed.size +
+          state.grids.grid2.revealed.size +
+          state.grids.grid3.revealed.size
+        );
+      }
+
+      function updateWelcomeScreenButton() {
+        if (!dom.btnStartAdventure) return;
+        const total = getTotalScratchedCount();
+        if (total > 0) {
+          const label = total === 1 ? '1 case grattée' : `${total} cases grattées`;
+          dom.btnStartAdventure.textContent = `Reprendre mes grilles (${label}) 🎁`;
+        } else {
+          dom.btnStartAdventure.textContent = 'Commencer l’aventure 🎁';
+        }
+      }
+
+      function openWelcomeScreen() {
+        updateWelcomeScreenButton();
+        dom.welcomeScreen.classList.remove('is-hidden');
+        dom.welcomeScreen.scrollTop = 0;
+        if (dom.metaThemeColor) {
+          dom.metaThemeColor.setAttribute('content', '#14532d');
+        }
+      }
+
+      function closeWelcomeScreen() {
+        dom.welcomeScreen.classList.add('is-hidden');
+        if (dom.metaThemeColor) {
+          dom.metaThemeColor.setAttribute('content', GRIDS_DATA[state.activeGridId].themeColor);
+        }
+      }
+
+      // Génère un fichier icon.png 512x512 haute qualité prêt à déposer sur GitHub Pages
+      function downloadAppIconPng() {
+        try {
+          const size = 512;
+          const canvas = document.createElement('canvas');
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+
+          function roundRectPath(x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+          }
+
+          // Fond vert sapin profond
+          const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+          bgGrad.addColorStop(0, '#166534');
+          bgGrad.addColorStop(1, '#0b2e19');
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, size, size);
+
+          // Cadre doré festif
+          const goldGrad = ctx.createLinearGradient(0, 0, size, size);
+          goldGrad.addColorStop(0, '#fde68a');
+          goldGrad.addColorStop(0.5, '#d97706');
+          goldGrad.addColorStop(1, '#fef08a');
+          ctx.strokeStyle = goldGrad;
+          ctx.lineWidth = 12;
+          roundRectPath(26, 26, size - 52, size - 52, 76);
+          ctx.stroke();
+
+          // Carte mini-grille crème
+          ctx.fillStyle = '#fffdf7';
+          roundRectPath(96, 150, 320, 268, 36);
+          ctx.fill();
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = goldGrad;
+          ctx.stroke();
+
+          // 6 cases stylisées (2 révélées + 4 métallisées à gratter)
+          const foilGrad = ctx.createLinearGradient(120, 174, 392, 394);
+          foilGrad.addColorStop(0, '#f1f5f9');
+          foilGrad.addColorStop(0.5, '#cbd5e1');
+          foilGrad.addColorStop(1, '#94a3b8');
+
+          const boxW = 82;
+          const boxH = 82;
+          const gap = 14;
+          const startX = 122;
+          const startY = 178;
+
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 3; c++) {
+              const bx = startX + c * (boxW + gap);
+              const by = startY + r * (boxH + gap);
+              roundRectPath(bx, by, boxW, boxH, 14);
+              if (r === 0 && c === 0) {
+                ctx.fillStyle = '#dc2626';
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 46px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('24', bx + boxW / 2, by + boxH / 2 + 2);
+              } else if (r === 1 && c === 1) {
+                ctx.fillStyle = '#15803d';
+                ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 48px Georgia, serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('★', bx + boxW / 2, by + boxH / 2 + 3);
+              } else {
+                ctx.fillStyle = foilGrad;
+                ctx.fill();
+              }
+            }
+          }
+
+          // Étoile dorée au sommet
+          ctx.save();
+          ctx.translate(256, 98);
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? 44 : 20;
+            const ang = (Math.PI / 5) * i - Math.PI / 2;
+            const px = Math.cos(ang) * rad;
+            const py = Math.sin(ang) * rad;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fillStyle = goldGrad;
+          ctx.fill();
+          ctx.restore();
+
+          // Petites étincelles dorées
+          ctx.fillStyle = '#fde68a';
+          [[92, 92, 9], [420, 102, 10], [74, 434, 7], [438, 426, 8]].forEach(([sx, sy, sr]) => {
+            ctx.beginPath();
+            ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          const link = document.createElement('a');
+          link.download = 'icon.png';
+          link.href = canvas.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          showToast('Logo icon.png téléchargé !');
+        } catch (err) {
+          showToast('Impossible de générer le logo sur ce navigateur');
+        }
       }
 
       function applyThemeAndTabsUI() {
@@ -1479,6 +1827,11 @@
 
       dom.btnUndo.addEventListener('click', undoLastScratch);
       dom.btnBackupModal.addEventListener('click', openBackupModal);
+      dom.btnStartAdventure.addEventListener('click', closeWelcomeScreen);
+      dom.btnOpenWelcome.addEventListener('click', openWelcomeScreen);
+      if (dom.btnDownloadIcon) {
+        dom.btnDownloadIcon.addEventListener('click', downloadAppIconPng);
+      }
       dom.btnCloseBackup.addEventListener('click', closeBackupModal);
       dom.backupBackdrop.addEventListener('click', (e) => {
         if (e.target === dom.backupBackdrop) closeBackupModal();
@@ -1559,6 +1912,7 @@
         renderActiveGridCells();
         setZoomPreset(state.zoomPreset, false);
         updateCountersAndControls();
+        openWelcomeScreen();
 
         // Au tout premier lancement en zoom Confort, centre la vue sur le cœur des mots
         if (!hasSavedState && state.zoomPreset === 'confort') {
