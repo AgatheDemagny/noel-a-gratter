@@ -721,4 +721,2436 @@
 
         <!-- Barre Zoom + Coordonnée active -->
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center bg-slate-100
+          <div class="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200/80" role="group" aria-label="Zoom de la grille">
+            <button data-zoom="global" type="button"
+              class="zoom-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-slate-900 transition-all">
+              Global
+            </button>
+            <button data-zoom="confort" type="button"
+              class="zoom-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-900 shadow-sm transition-all">
+              Confort
+            </button>
+            <button data-zoom="grand" type="button"
+              class="zoom-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-slate-900 transition-all">
+              Grand
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span id="coordBadge"
+              class="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold border border-slate-200 bg-slate-50 text-slate-700 min-w-[62px] text-center">
+              Case —
+            </span>
+            <span id="scratchedCounterBadge"
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border"
+              style="background-color: var(--theme-bg-soft); color: var(--theme-color); border-color: rgba(0,0,0,0.08);">
+              <span id="scratchedCountText">0 grattée</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone défilable 24x16 -->
+    <div id="sheetViewport" class="grid-viewport flex-1 w-full pb-20 pt-2 px-2 sm:px-4 flex flex-col">
+      <div id="sheetFrame"
+        class="bg-white rounded-2xl shadow-md border-2 p-1.5 sm:p-3 m-auto transition-colors duration-200"
+        style="border-color: var(--theme-color);">
+
+        <div id="gridWrapper" class="relative inline-block bg-white">
+          <div id="colHeadersRow" class="sticky-col-bar">
+            <div class="sticky-corner">★</div>
+          </div>
+
+          <div class="flex">
+            <div id="rowHeadersCol" class="sticky-row-bar"></div>
+            <div id="playfield" class="relative shrink-0 border-t-[1.5px] border-l-[1.5px] border-slate-800">
+              <div id="cellsLayer" class="cells-layer"></div>
+              <canvas id="particleCanvas" class="absolute inset-0 z-20 pointer-events-none"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center mt-1.5 flex items-center justify-center gap-2">
+          <span id="footerZoneLabel" class="sheet-title-serif text-xs font-bold tracking-wide" style="color: var(--theme-color);">
+            Zone Verte
+          </span>
+          <span class="text-[11px] text-slate-400">· 1 clic = 1 case grattée</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bandeau festif automatique lorsqu'un mot complet est découvert sur la grille -->
+    <div id="wordDiscoveredBanner"
+      class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-24px)] max-w-md bg-slate-900 text-white rounded-2xl shadow-2xl border border-amber-400/60 p-2.5 items-center justify-between gap-2 word-banner-anim">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-lg shrink-0">✨</span>
+        <div class="min-w-0">
+          <span class="block text-[10.5px] text-amber-300 font-semibold uppercase tracking-wider">Mot découvert !</span>
+          <span id="discoveredWordLabel" class="block text-xs sm:text-sm font-bold truncate">CEINTURE</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnOpenDiscoveredWord" type="button"
+          class="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 text-xs font-extrabold transition-all">
+          Lire la carte →
+        </button>
+        <button id="btnDismissWordBanner" type="button" aria-label="Fermer"
+          class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= PANNEAU PLEIN ÉCRAN « 🃏 CARTES » ================= -->
+  <div id="cardsOverlay" class="fixed inset-0 z-40 hidden flex-col bg-slate-100">
+    <!-- En-tête du panneau Cartes -->
+    <div class="top-header-safe bg-white border-b border-slate-200 shadow-sm shrink-0">
+      <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+        <button id="btnCloseCards" type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 text-xs font-bold border border-slate-200 transition-all">
+          <span>←</span>
+          <span>Grilles</span>
+        </button>
+
+        <div class="text-center min-w-0">
+          <h2 class="sheet-title-serif font-bold text-sm sm:text-base text-slate-900 truncate">🃏 Cartes de l’aventure</h2>
+          <p id="cardsProgressText" class="text-[10.5px] text-slate-500 font-medium truncate">1 / 28 cartes Histoire débloquées</p>
+        </div>
+
+        <button id="btnBackupFromCards" type="button" title="Sauvegarde"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-[#1f6e43] hover:brightness-110 active:scale-95 text-white text-xs font-bold shadow-sm transition-all">
+          💾
+        </button>
+      </div>
+
+      <!-- 3 onglets : Histoire / Énigmes (E) / Questions & Défis (Q / S) -->
+      <div class="max-w-3xl mx-auto px-3 pb-2">
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl" role="tablist">
+          <button data-cardstab="histoire" type="button"
+            class="cards-tab-btn py-2 px-1.5 rounded-lg text-[11.5px] sm:text-xs font-bold bg-white text-slate-900 shadow-sm transition-all">
+            📖 Histoire
+          </button>
+          <button data-cardstab="enigmes" type="button"
+            class="cards-tab-btn py-2 px-1.5 rounded-lg text-[11.5px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            🧩 Énigmes (E)
+          </button>
+          <button data-cardstab="questions" type="button"
+            class="cards-tab-btn py-2 px-1.5 rounded-lg text-[11.5px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+            ❓ Q &amp; Défis (S)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenu défilable des 3 onglets -->
+    <div id="cardsScrollContainer" class="flex-1 scroll-pane bottom-safe">
+      <div class="max-w-3xl mx-auto p-3 sm:p-4 space-y-3.5">
+
+        <!-- ONGLET 1 : HISTOIRE -->
+        <div id="cardsPanel-histoire" class="space-y-3">
+          <!-- Légende Once Upon a Line -->
+          <div class="rounded-2xl bg-amber-50/90 border border-amber-200 px-3.5 py-2.5 text-xs text-slate-700 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+              <span>
+                <span class="clue-word clue-green">MOT</span> /
+                <span class="clue-word clue-yellow">MOT</span> /
+                <span class="clue-word clue-red">MOT</span>
+                = mot présent sur la grille de cette couleur
+              </span>
+            </div>
+            <div>
+              <span>
+                <span class="clue-word clue-green clue-perp">MOT</span>
+                = mot qui croise perpendiculairement le mot actuel sur la grille
+              </span>
+            </div>
+          </div>
+
+          <!-- Filtres de zone -->
+          <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <button data-zonefilter="all" type="button"
+              class="zone-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white shadow-sm shrink-0 transition-all">
+              Toutes
+            </button>
+            <button data-zonefilter="grid1" type="button"
+              class="zone-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-[#1f6e43] border border-emerald-200 shrink-0 transition-all">
+              Zone Verte
+            </button>
+            <button data-zonefilter="grid2" type="button"
+              class="zone-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-[#926806] border border-amber-300 shrink-0 transition-all">
+              Zone Jaune
+            </button>
+            <button data-zonefilter="grid3" type="button"
+              class="zone-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-[#9e2a2b] border border-rose-200 shrink-0 transition-all">
+              Zone Rouge
+            </button>
+          </div>
+
+          <div id="histoireCardsList" class="space-y-3"></div>
+        </div>
+
+        <!-- ONGLET 2 : ÉNIGMES (E) À GRATTER -->
+        <div id="cardsPanel-enigmes" class="hidden space-y-3.5">
+          <div class="rounded-2xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-600 leading-relaxed">
+            🪙 Touchez une carte <strong class="text-slate-900">Énigme (E)</strong> pour la gratter uniquement lorsque l’histoire vous y invite, puis vérifiez votre réponse pour débloquer la suite !
+          </div>
+          <div id="enigmesCardsList" class="space-y-4"></div>
+        </div>
+
+        <!-- ONGLET 3 : QUESTIONS (Q) & DÉFIS / RÉPONSES (S) À GRATTER -->
+        <div id="cardsPanel-questions" class="hidden space-y-4">
+          <div class="rounded-2xl bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-600 leading-relaxed">
+            🪙 Grattez d’abord la carte <strong class="text-slate-900">Question (Q)</strong> demandée par l’histoire, puis grattez la carte <strong class="text-emerald-800">S-…-P</strong> (bien répondu) ou <strong class="text-rose-800">S-…-N</strong> (mal répondu).
+          </div>
+          <div id="questionsCardsList" class="space-y-5"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALE SAUVEGARDE / RESTAURATION / LOGO ================= -->
+  <div id="backupBackdrop" class="fixed inset-0 bg-slate-950/55 backdrop-blur-[2px] z-50 hidden items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="font-bold text-sm text-slate-900">💾 Sauvegarde &amp; Gestion</h2>
+          <p class="text-xs text-slate-500">Grilles + Cartes Histoire, Énigmes &amp; Défis</p>
+        </div>
+        <button id="btnCloseBackup" type="button"
+          class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">
+          ✕
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4 overflow-y-auto">
+        <!-- 1. Exporter -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="backupExportInput" class="text-xs font-bold text-slate-800">
+              1. Copier votre code de sauvegarde (V2)
+            </label>
+            <span id="backupTotalCount" class="text-[11px] font-semibold text-slate-500">0 case</span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-snug">
+            Conservez ce code dans vos Notes ou WhatsApp pour sécuriser tout votre mois de décembre.
+          </p>
+          <div class="flex gap-1.5">
+            <input id="backupExportInput" type="text" readonly
+              class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 select-all focus:outline-none" />
+            <button id="btnCopyCode" type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-semibold shrink-0 transition-all">
+              📋 Copier
+            </button>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 2. Restaurer -->
+        <div class="space-y-1.5">
+          <label for="backupImportInput" class="block text-xs font-bold text-slate-800">
+            2. Restaurer depuis un code (V2 ou V1)
+          </label>
+          <textarea id="backupImportInput" rows="2" placeholder="Collez ici votre code V2|... ou V1|..."
+            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 resize-none select-text"></textarea>
+          <button id="btnRestoreCode" type="button"
+            class="w-full py-2.5 rounded-xl bg-[#1f6e43] hover:brightness-110 active:scale-[0.99] text-white text-xs font-semibold transition-all">
+            🔄 Restaurer ma progression
+          </button>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 3. Télécharger icon.png -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-slate-800">3. Logo pour le raccourci téléphone</div>
+          <p class="text-[11px] text-slate-500 leading-snug">
+            Téléchargez <span class="font-mono font-semibold">icon.png</span> (512×512) pour l’ajouter à côté de <span class="font-mono font-semibold">index.html</span> sur GitHub Pages.
+          </p>
+          <button id="btnDownloadIcon" type="button"
+            class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition-colors">
+            <span>🖼️ Télécharger le logo (icon.png)</span>
+            <span>↓</span>
+          </button>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- 4. Réinitialisations -->
+        <div class="space-y-2">
+          <div class="text-xs font-bold text-slate-800">4. Réinitialisation</div>
+          <button id="btnAskResetGrid" type="button"
+            class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold transition-colors">
+            <span id="resetActiveLabel">🧹 Recouvrir uniquement « Centre Commercial 1 »</span>
+            <span>→</span>
+          </button>
+          <button id="btnAskResetAll" type="button"
+            class="w-full flex items-center justify-between px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-semibold transition-colors">
+            <span>🗑️ Réinitialiser toute l’aventure à zéro</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODALE DE CONFIRMATION PERSONNALISÉE ================= -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl shadow-2xl border border-slate-200 p-4 space-y-3">
+      <div class="flex items-center gap-2.5">
+        <div id="confirmIconBadge" class="w-9 h-9 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-lg shrink-0">
+          ⚠️
+        </div>
+        <h3 id="confirmTitle" class="font-bold text-sm text-slate-900">Confirmation</h3>
+      </div>
+      <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button id="btnConfirmCancel" type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+          Annuler
+        </button>
+        <button id="btnConfirmOk" type="button"
+          class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors">
+          Confirmer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST D'INFORMATION ================= -->
+  <div id="toastBanner"
+    class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-900/95 text-white text-xs font-semibold px-4 py-2 rounded-full shadow-xl text-center max-w-[92vw]">
+    Action effectuée
+  </div>
+
+  <!-- ================= LOGIQUE COMPLÈTE DE L'APPLICATION ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* -------------------------------------------------------------------------- */
+      /* 1. CONSTANTES & CONFIGURATION DES 3 GRILLES 24×16                          */
+      /* -------------------------------------------------------------------------- */
+      const COLS = [
+        'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L',
+        'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X'
+      ];
+      const NUM_COLS = 24;
+      const NUM_ROWS = 16;
+      const TAP_MOVE_THRESHOLD_PX = 8;
+      const STORAGE_KEY_V2 = 'noel_a_gratter_complete_v2';
+      const LEGACY_STORAGE_KEY_V1 = 'grilles_enquete_a_gratter_state_v1';
+      const COORD_REGEX = /^[A-X](1[0-6]|[1-9])$/;
+
+      /**
+       * Construction exacte des cellules et barres internes pour les 3 grilles 24x16.
+       * Chaque entrée de cells : { l: 'LETTRE', b: 't'|'b'|'l'|'r'|'tl'|'br'... }
+       */
+      const GRIDS_DATA = {
+        grid1: {
+          id: 'grid1',
+          shortNum: '1',
+          title: 'CENTRE COMMERCIAL 1',
+          subtitle: 'Zone Verte',
+          themeColor: '#1f6e43',
+          themeSoft: '#dcfce7',
+          foilPalette: ['#d5e2d9', '#b8cbbd', '#dde8e0', '#a6bcae'],
+          particleTint: [188, 210, 196],
+          words: [
+            { cardId: 'V-001', label: 'CEINTURE',  coords: ['R1','R2','R3','R4','R5','R6','R7','R8'] },
+            { cardId: 'V-PLA', label: 'PLANTÉE',   coords: ['P5','Q5','R5','S5','T5','U5','V5'] },
+            { cardId: 'V-FLA', label: 'FLAQUE',    coords: ['M8','N8','O8','P8','Q8','R8'] },
+            { cardId: 'V-LUD', label: 'LUDIQUE',   coords: ['N8','N9','N10','N11','N12','N13','N14'] },
+            { cardId: 'V-COM', label: 'COMPULSIF', coords: ['M11','N11','O11','P11','Q11','R11','S11','T11','U11'] },
+            { cardId: 'V-SUJ', label: 'SUJET',     coords: ['Q10','Q11','Q12','Q13','Q14'] },
+            { cardId: 'V-SER', label: 'SEREIN',    coords: ['J14','K14','L14','M14','N14','O14'] },
+            { cardId: 'V-VIN', label: 'VINAIGRE',  coords: ['K8','K9','K10','K11','K12','K13','K14','K15'] },
+            { cardId: 'V-RAF', label: 'RAFFUT',    coords: ['F9','G9','H9','I9','J9','K9'] }
+          ],
+          cells: {
+            // CEINTURE
+            R1: { l: 'C', b: 't' }, R2: { l: 'E' }, R3: { l: 'I' }, R4: { l: 'N' },
+            R5: { l: 'T' }, R6: { l: 'U' }, R7: { l: 'R' }, R8: { l: 'E', b: 'br' },
+            // PLANTÉE (P5..V5)
+            P5: { l: 'E', b: 'l' }, Q5: { l: 'E' }, S5: { l: 'N' }, T5: { l: 'A' }, U5: { l: 'L' }, V5: { l: 'P', b: 'r' },
+            // FLAQUE (M8..R8)
+            M8: { l: 'F', b: 'l' }, N8: { l: 'L', b: 't' }, O8: { l: 'A' }, P8: { l: 'Q' }, Q8: { l: 'U' },
+            // LUDIQUE (N8..N14)
+            N9: { l: 'U' }, N10: { l: 'D' }, N11: { l: 'I' }, N12: { l: 'Q' }, N13: { l: 'U' }, N14: { l: 'E', b: 'b' },
+            // COMPULSIF (M11..U11)
+            M11: { l: 'F', b: 'l' }, O11: { l: 'S' }, P11: { l: 'L' }, Q11: { l: 'U' }, R11: { l: 'P' }, S11: { l: 'M' }, T11: { l: 'O' }, U11: { l: 'C', b: 'r' },
+            // SUJET (Q10..Q14)
+            Q10: { l: 'S', b: 't' }, Q12: { l: 'J' }, Q13: { l: 'E' }, Q14: { l: 'T', b: 'b' },
+            // SEREIN (J14..O14)
+            J14: { l: 'N', b: 'l' }, K14: { l: 'I' }, L14: { l: 'E' }, M14: { l: 'R' }, O14: { l: 'S', b: 'r' },
+            // VINAIGRE (K8..K15)
+            K8: { l: 'E', b: 't' }, K9: { l: 'R', b: 'r' }, K10: { l: 'G' }, K11: { l: 'I' }, K12: { l: 'A' }, K13: { l: 'N' }, K15: { l: 'V', b: 'b' },
+            // RAFFUT (F9..K9)
+            F9: { l: 'T', b: 'l' }, G9: { l: 'U' }, H9: { l: 'F' }, I9: { l: 'F' }, J9: { l: 'A' }
+          }
+        },
+
+        grid2: {
+          id: 'grid2',
+          shortNum: '2',
+          title: 'CENTRE COMMERCIAL 2',
+          subtitle: 'Zone Jaune',
+          themeColor: '#b8860b',
+          themeSoft: '#fef9c3',
+          foilPalette: ['#eae2c6', '#d8cb9e', '#f1ebd4', '#c9b885'],
+          particleTint: [216, 198, 145],
+          words: [
+            { cardId: 'J-001', label: 'SILENCE', coords: ['K7','L7','M7','N7','O7','P7','Q7'] },
+            { cardId: 'J-VIO', label: 'VIOLET',  coords: ['N3','N4','N5','N6','N7','N8'] },
+            { cardId: 'J-MAR', label: 'MARRON',  coords: ['M5','N5','O5','P5','Q5','R5'] },
+            { cardId: 'J-CUI', label: 'CUISINE', coords: ['L5','L6','L7','L8','L9','L10','L11'] },
+            { cardId: 'J-CHO', label: 'CHOIX',   coords: ['P7','P8','P9','P10','P11'] },
+            { cardId: 'J-EQU', label: 'ÉQUIPÉE', coords: ['I9','J9','K9','L9','M9','N9','O9'] },
+            { cardId: 'J-VOI', label: 'VOITURE', coords: ['I9','I10','I11','I12','I13','I14','I15'] },
+            { cardId: 'J-BRA', label: 'BRAS',    coords: ['G10','H10','I10','J10'] },
+            { cardId: 'J-GRA', label: 'GRATTER', coords: ['F12','G12','H12','I12','J12','K12','L12'] }
+          ],
+          cells: {
+            // SILENCE (K7..Q7)
+            K7: { l: 'S', b: 'l' }, L7: { l: 'I' }, M7: { l: 'L' }, N7: { l: 'E' }, O7: { l: 'N' }, P7: { l: 'C', b: 't' }, Q7: { l: 'E', b: 'r' },
+            // VIOLET (N3..N8)
+            N3: { l: 'V', b: 't' }, N4: { l: 'I' }, N5: { l: 'O' }, N6: { l: 'L' }, N8: { l: 'T', b: 'b' },
+            // MARRON (M5..R5)
+            M5: { l: 'N', b: 'l' }, O5: { l: 'R' }, P5: { l: 'R' }, Q5: { l: 'A' }, R5: { l: 'M', b: 'r' },
+            // CUISINE (L5..L11)
+            L5: { l: 'C', b: 't' }, L6: { l: 'U' }, L8: { l: 'S' }, L9: { l: 'I' }, L10: { l: 'N' }, L11: { l: 'E', b: 'b' },
+            // CHOIX (P7..P11)
+            P8: { l: 'H' }, P9: { l: 'O' }, P10: { l: 'I' }, P11: { l: 'X', b: 'b' },
+            // ÉQUIPÉE (I9..O9)
+            I9: { l: 'E', b: 'tl' }, J9: { l: 'E' }, K9: { l: 'P' }, M9: { l: 'U' }, N9: { l: 'Q' }, O9: { l: 'E', b: 'r' },
+            // VOITURE (I9..I15)
+            I10: { l: 'R' }, I11: { l: 'U' }, I12: { l: 'T' }, I13: { l: 'I' }, I14: { l: 'O' }, I15: { l: 'V', b: 'b' },
+            // BRAS (G10..J10)
+            G10: { l: 'S', b: 'l' }, H10: { l: 'A' }, J10: { l: 'B', b: 'r' },
+            // GRATTER (F12..L12)
+            F12: { l: 'G', b: 'l' }, G12: { l: 'R' }, H12: { l: 'A' }, J12: { l: 'T' }, K12: { l: 'E' }, L12: { l: 'R', b: 'r' }
+          }
+        },
+
+        grid3: {
+          id: 'grid3',
+          shortNum: '3',
+          title: 'CENTRE VILLE',
+          subtitle: 'Zone Rouge',
+          themeColor: '#9e2a2b',
+          themeSoft: '#fee2e2',
+          foilPalette: ['#e6d5d5', '#d1baba', '#eedfdf', '#c2a6a6'],
+          particleTint: [208, 178, 178],
+          words: [
+            { cardId: 'R-001', label: 'MOTEUR',   coords: ['I3','I4','I5','I6','I7','I8'] },
+            { cardId: 'R-CAR', label: 'CARNET',   coords: ['F8','G8','H8','I8','J8','K8'] },
+            { cardId: 'R-ENQ', label: 'ENQUÊTE',  coords: ['H7','H8','H9','H10','H11','H12','H13'] },
+            { cardId: 'R-BOU', label: 'BOUTIQUE', coords: ['B10','C10','D10','E10','F10','G10','H10','I10'] },
+            { cardId: 'R-PAU', label: 'PAUSE',    coords: ['D8','D9','D10','D11','D12'] },
+            { cardId: 'R-COU', label: 'COUCHE',   coords: ['K6','K7','K8','K9','K10','K11'] },
+            { cardId: 'R-POI', label: 'POIDS',    coords: ['J10','K10','L10','M10','N10'] },
+            { cardId: 'R-VID', label: 'VIDE',     coords: ['K6','L6','M6','N6'] },
+            { cardId: 'R-MUS', label: 'MUSIQUE',  coords: ['M3','M4','M5','M6','M7','M8','M9'] },
+            { cardId: 'R-TEM', label: 'TEMPS',    coords: ['K3','L3','M3','N3','O3'] }
+          ],
+          cells: {
+            // MOTEUR (I3..I8)
+            I3: { l: 'M', b: 't' }, I4: { l: 'O' }, I5: { l: 'T' }, I6: { l: 'E' }, I7: { l: 'U' }, I8: { l: 'R', b: 'b' },
+            // CARNET (F8..K8)
+            F8: { l: 'T', b: 'l' }, G8: { l: 'E' }, H8: { l: 'N' }, J8: { l: 'A' }, K8: { l: 'C', b: 'r' },
+            // ENQUÊTE (H7..H13)
+            H7: { l: 'E', b: 't' }, H9: { l: 'Q' }, H10: { l: 'U' }, H11: { l: 'E' }, H12: { l: 'T' }, H13: { l: 'E', b: 'b' },
+            // BOUTIQUE (B10..I10)
+            B10: { l: 'B', b: 'l' }, C10: { l: 'O' }, D10: { l: 'U' }, E10: { l: 'T' }, F10: { l: 'I' }, G10: { l: 'Q' }, I10: { l: 'E', b: 'r' },
+            // PAUSE (D8..D12)
+            D8: { l: 'P', b: 't' }, D9: { l: 'A' }, D11: { l: 'S' }, D12: { l: 'E', b: 'b' },
+            // COUCHE (K6..K11)
+            K6: { l: 'E', b: 'tl' }, K7: { l: 'H' }, K9: { l: 'U' }, K10: { l: 'O' }, K11: { l: 'C', b: 'b' },
+            // POIDS (J10..N10)
+            J10: { l: 'P', b: 'l' }, L10: { l: 'I' }, M10: { l: 'D' }, N10: { l: 'S', b: 'r' },
+            // VIDE (K6..N6)
+            L6: { l: 'D' }, M6: { l: 'I' }, N6: { l: 'V', b: 'r' },
+            // MUSIQUE (M3..M9)
+            M3: { l: 'M', b: 't' }, M4: { l: 'U' }, M5: { l: 'S' }, M7: { l: 'Q' }, M8: { l: 'U' }, M9: { l: 'E', b: 'b' },
+            // TEMPS (K3..O3)
+            K3: { l: 'T', b: 'l' }, L3: { l: 'E' }, N3: { l: 'P' }, O3: { l: 'S', b: 'r' }
+          }
+        }
+      };
+
+      /* -------------------------------------------------------------------------- */
+      /* 2. DONNÉES COMPLÈTES DES CARTES (HISTOIRE, ÉNIGMES E, QUESTIONS Q, S)      */
+      /* -------------------------------------------------------------------------- */
+
+      /**
+       * Association de chaque mot, grille, carte ou plage de cases à la couleur de sa zone.
+       */
+      const CLUE_WORD_COLOR_CLASS = {
+        // Zone Verte (Centre Commercial 1)
+        CEINTURE: 'clue-green',
+        PLANTEE: 'clue-green',
+        FLAQUE: 'clue-green',
+        LUDIQUE: 'clue-green',
+        COMPULSIF: 'clue-green',
+        SUJET: 'clue-green',
+        SEREIN: 'clue-green',
+        VINAIGRE: 'clue-green',
+        RAFFUT: 'clue-green',
+        CENTRECOMMERCIAL1: 'clue-green',
+        R1AR8: 'clue-green',
+        V001: 'clue-green',
+        VPLA: 'clue-green',
+        VFLA: 'clue-green',
+        VLUD: 'clue-green',
+        VCOM: 'clue-green',
+        VSER: 'clue-green',
+        VVIN: 'clue-green',
+        VRAF: 'clue-green',
+        VSUJ: 'clue-green',
+        EVER: 'clue-green',
+        QSUJ: 'clue-green',
+
+        // Zone Jaune (Centre Commercial 2)
+        SILENCE: 'clue-yellow',
+        VIOLET: 'clue-yellow',
+        MARRON: 'clue-yellow',
+        CUISINE: 'clue-yellow',
+        CHOIX: 'clue-yellow',
+        EQUIPEE: 'clue-yellow',
+        BRAS: 'clue-yellow',
+        VOITURE: 'clue-yellow',
+        GRATTER: 'clue-yellow',
+        CENTRECOMMERCIAL2: 'clue-yellow',
+        K7AQ7: 'clue-yellow',
+        J001: 'clue-yellow',
+        JCHO: 'clue-yellow',
+        JVIO: 'clue-yellow',
+        JMAR: 'clue-yellow',
+        JCUI: 'clue-yellow',
+        JEQU: 'clue-yellow',
+        JBRA: 'clue-yellow',
+        JVOI: 'clue-yellow',
+        JGRA: 'clue-yellow',
+        EJAU: 'clue-yellow',
+        QCHO: 'clue-yellow',
+
+        // Zone Rouge (Centre Ville)
+        MOTEUR: 'clue-red',
+        CARNET: 'clue-red',
+        ENQUETE: 'clue-red',
+        BOUTIQUE: 'clue-red',
+        PAUSE: 'clue-red',
+        COUCHE: 'clue-red',
+        POIDS: 'clue-red',
+        VIDE: 'clue-red',
+        MUSIQUE: 'clue-red',
+        TEMPS: 'clue-red',
+        CHRONO: 'clue-red',
+        CENTREVILLE: 'clue-red',
+        I3AI8: 'clue-red',
+        R001: 'clue-red',
+        RCAR: 'clue-red',
+        RENQ: 'clue-red',
+        RBOU: 'clue-red',
+        RPAU: 'clue-red',
+        RCOU: 'clue-red',
+        RPOI: 'clue-red',
+        RVID: 'clue-red',
+        RMUS: 'clue-red',
+        RTEM: 'clue-red',
+        R098: 'clue-red',
+        EROU: 'clue-red',
+        QPOI: 'clue-red'
+      };
+
+      function getClueColorClass(word) {
+        const key = String(word || '')
+          .trim()
+          .toUpperCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^A-Z0-9]/g, '');
+        return CLUE_WORD_COLOR_CLASS[key] || 'text-slate-900';
+      }
+
+      /**
+       * Formate un texte avec :
+       *   [[MOT]] -> gras + couleur de la zone + souligné (croisement perpendiculaire direct)
+       *   **MOT** -> gras + couleur de la zone (mot existant sur une grille ou référence de carte/grille)
+       */
+      function formatOualHtml(text) {
+        return text
+          .replace(/\[\[([^\]]+)\]\]/g, (_, word) => {
+            const colorCls = getClueColorClass(word);
+            return `<span class="clue-word ${colorCls} clue-perp">${word}</span>`;
+          })
+          .replace(/\*\*([^*]+)\*\*/g, (_, word) => {
+            const colorCls = getClueColorClass(word);
+            return `<span class="clue-word ${colorCls}">${word}</span>`;
+          });
+      }
+
+      const STORY_CARDS = [
+        // --- ZONE VERTE (CENTRE COMMERCIAL 1) ---
+        {
+          id: 'V-001', zone: 'grid1', word: 'CEINTURE', defaultUnlocked: true,
+          freeScratch: { gridId: 'grid1', coords: ['R1','R2','R3','R4','R5','R6','R7','R8'], label: 'Gratter R1 à R8' },
+          paragraphs: [
+            'Ceinture attachée, **VOITURE** chaude, il est **TEMPS** de prendre la route, direction le centre commercial ! Si cette expédition se déroule comme prévu, vous serez rentrée avant la tombée de la nuit.',
+            'D’ailleurs la chance semble être de votre côté : il est encore tôt, les allées ne sont pas encore bondées et vous dénichez même une place juste devant l’entrée.',
+            'Vous vous garez et sortez fièrement de votre véhicule. Vous faites à peine deux pas et là... une immense [[FLAQUE]] barre votre passage. Hors de question de passer la journée les pieds trempés !',
+            'Vous pourriez rester [[PLANTÉE]] là à attendre un miracle, mais tôt ou tard, il faudra bien traverser cette mare si vous voulez débuter votre quête de Noël.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **V-001**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'V-PLA', zone: 'grid1', word: 'PLANTÉE',
+          paragraphs: [
+            'Vous optez pour la stratégie de la plante verte : ne pas bouger d’un millimètre en espérant que la **FLAQUE** s’évapore d’elle-même. Vu la météo, vous risquez d’y passer l’hiver.',
+            'Pendant que vous fixez bêtement le bitume, un inconnu vous aborde. Alors qu’il vous avait repérée dès votre sortie de **VOITURE**, il fait mine de croiser votre route par hasard.',
+            '— « Bonjour Madame, je vends mes créations pour une association, ça vous intéresse ? »',
+            'Il vous tend la photo d’une fleur... pas si moche, finalement. Trop gentille, vous acceptez de lui en acheter une. Il empoche votre billet, vous glisse la photo dans la main et vous remercie.',
+            'Avant que vous ne réalisiez que vous venez de payer 15 € pour une photo de fleur imprimée sur du papier brouillon, l’homme est déjà hors de votre vue.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **V-PLA**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'V-FLA', zone: 'grid1', word: 'FLAQUE',
+          paragraphs: [
+            'Impossible d’y couper éternellement : vous allez devoir passer cette flaque. D’une grâce semblable à celle d’un pachyderme, vous tentez un grand pas... et atterrissez pile le pied dans la flaque. Un pied trempé, c’est super ! Exactement ce qu’il vous fallait pour démarrer la journée.',
+            'La chaussette qui fait sploutch et les jurons au bout des lèvres, vous prenez une grande inspiration. Voyons cela comme un moment [[LUDIQUE]] — et une bonne leçon pour penser aux bottes la prochaine fois.',
+            'Vous poussez enfin les portes du centre commercial, bien décidée à y passer un moment plus **SEREIN**.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **V-FLA**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'V-LUD', zone: 'grid1', word: 'LUDIQUE',
+          paragraphs: [
+            'Le centre commercial est immense, difficile de savoir par où commencer. Par pur réflexe, vous foncez vers votre repère habituel : le temple du jeu. Instinctivement, vous filez au rayon **ENQUÊTE**. C’était couru d’avance : vous tombez sur un jeu auquel vous ne pouvez pas résister et cédez à votre premier achat [[COMPULSIF]].',
+            'Visiblement, votre carte bleue est déjà bien échauffée ! À peine sortie, vous voilà déjà attirée par la vitrine d’une autre **BOUTIQUE**. En espérant que malgré votre folie dépensière, vous puissiez avancer votre liste de Noël.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **V-LUD**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'V-COM', zone: 'grid1', word: 'COMPULSIF',
+          paragraphs: [
+            'Et un achat de plus ! D’un côté vous culpabilisez car vous n’êtes pas là pour ça ; mais d’un autre vous savez que c’était nécessaire de se faire plaisir pour rester motivée.',
+            'Il est **TEMPS** de vous recentrer sur le [[SUJET]] principal : les cadeaux. Maintenant que votre fièvre acheteuse est calmée, vous retrouvez un esprit **SEREIN**. Autant profiter de cette lancée.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **V-COM**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'V-SER', zone: 'grid1', word: 'SEREIN',
+          paragraphs: [
+            'Ce petit moment de calme vous a fait un bien fou. Incroyable comme une simple **PAUSE** de 10 minutes peut recharger autant les batteries... Attendez : comment ça deux heures ?! Impossible, vous n’avez pas le **TEMPS** pour ça !',
+            'Ce retard ne vous laisse plus le **CHOIX** : il va falloir plonger dans la foule et son **RAFFUT** pour rattraper le coup. Filez vite, avant que tous vos plans ne tournent au [[VINAIGRE]] !'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **V-SER**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'V-VIN', zone: 'grid1', word: 'VINAIGRE',
+          paragraphs: [
+            'C’est officiel : pendant que vous traîniez, la moitié de la ville a fini par arriver. Les allées débordent, les chariots klaxonneraient presque et les magasins jouent des chants de Noël en boucle. Plus moyen d’esquiver la foule, il va falloir prendre sur vous et trouver un moyen de rester concentrée malgré tout ce [[RAFFUT]].'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **V-VIN**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'V-RAF', zone: 'grid1', word: 'RAFFUT',
+          paragraphs: [
+            'Vous voilà encerclée par le chaos : la **MUSIQUE** de la **BOUTIQUE** d’en face se mélange à celle du centre commercial, et des inconnus trouvent le moyen de vous coller alors que vous vous êtes cloîtrée dans un coin.',
+            'Pas sûr que vous soyez assez **ÉQUIPÉE** pour survivre à un tel vacarme, mais il va falloir trouver une solution et vite.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **V-RAF**',
+            '➤ Arrêtez-vous là pour aujourd’hui',
+            '➤ Redémarrez demain en commençant par prendre la carte **E-VER**'
+          ],
+          linkCard: { id: 'E-VER', tab: 'enigmes', label: '🧩 Aller gratter l’énigme E-VER →' }
+        },
+        {
+          id: 'V-SUJ', zone: 'grid1', word: 'SUJET',
+          paragraphs: [
+            'L’espace d’un instant, votre esprit s’évade. Au sujet de votre copine et de ses années prépa, une petite question vous traverse la tête.'
+          ],
+          actions: [
+            '➤ Prenez la carte **Q-SUJ**'
+          ],
+          linkCard: { id: 'Q-SUJ', tab: 'questions', label: '❓ Aller gratter la question Q-SUJ →' }
+        },
+
+        // --- ZONE JAUNE (CENTRE COMMERCIAL 2) ---
+        {
+          id: 'J-001', zone: 'grid2', word: 'SILENCE',
+          freeScratch: { gridId: 'grid2', coords: ['K7','L7','M7','N7','O7','P7','Q7'], label: 'Gratter K7 à Q7 (Grille 2)' },
+          paragraphs: [
+            'Vous avez réussi à garder votre calme et, comme par magie, l’ordre est revenu. Confiance au max, motivation reboostée : vous pouvez le faire ! Tout un éventail de nouvelles possibilités s’ouvre à vous.',
+            'Et si c’était le moment de dénicher un cadeau pour votre dulcinée ? Plutôt dans la teinte qu’elle recherche en ce moment, le **MARRON**, ou alors dans sa couleur préférée, le [[VIOLET]] ? À moins de craquer pour les deux ? Le [[CHOIX]] est difficile.',
+            'En tout cas, le silence extérieur n’aura pas fait taire le vacarme dans votre tête.'
+          ],
+          actions: [
+            '➤ Prenez la grille **CENTRE COMMERCIAL 2**',
+            '➤ Grattez gratuitement les cases **K7 à Q7**',
+            '➤ Prenez le cadeau **J-001**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'J-CHO', zone: 'grid2', word: 'CHOIX',
+          paragraphs: [
+            'À force de peser le pour et le contre, vous vous perdez dans de grandes questions philosophiques. Enfin... pas si philosophiques que ça.'
+          ],
+          actions: [
+            '➤ Prenez la carte **Q-CHO**'
+          ],
+          linkCard: { id: 'Q-CHO', tab: 'questions', label: '❓ Aller gratter la question Q-CHO →' }
+        },
+        {
+          id: 'J-VIO', zone: 'grid2', word: 'VIOLET',
+          paragraphs: [
+            'Du violet, du violet, encore du violet... Vous avez beau retourner chaque rayon, rien ne vous tape dans l’œil. Visiblement, cette couleur ne vous porte pas autant chance qu’espéré.',
+            'Vous culpabilisez davantage que vous avez trouvé de quoi vous faire plaisir dans cette **BOUTIQUE**. Il va vraiment falloir vous ressaisir car, pour l’instant, le sac destiné à votre copine est désespérément **VIDE**. Peut-être auriez-vous dû opter pour du [[MARRON]] ?'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **J-VIO**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'J-MAR', zone: 'grid2', word: 'MARRON',
+          paragraphs: [
+            'Victoire ! Vous mettez enfin la main sur un joli vêtement aux couleurs de l’automne. De quoi retrouver espoir en vos recherches. Maintenant que votre quête secondaire des couleurs est bouclée, retour à l’objectif principal.',
+            'Prochaine étape : direction un magasin de **CUISINE**.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **J-MAR**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'J-CUI', zone: 'grid2', word: 'CUISINE',
+          paragraphs: [
+            'Ici, zéro hésitation : vous savez exactement quel élément manque à votre cuisine [[ÉQUIPÉE]] pour qu’elle soit parfaite. Vous avez déjà mené votre **ENQUÊTE** en comparant les modèles et savez qu’il est disponible dans ce magasin. Quelle efficacité !'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **J-CUI**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'J-EQU', zone: 'grid2', word: 'ÉQUIPÉE',
+          paragraphs: [
+            'Ça y est, vous tenez enfin le graal pour faire cuire vos croques ! Heureusement que vous aviez anticipé l’ordre de vos emplettes, parce que le colis pèse son **POIDS**. Les **BRAS** désormais bien chargés, cap vers votre [[VOITURE]] pour tout déposer.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **J-EQU**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'J-BRA', zone: 'grid2', word: 'BRAS',
+          paragraphs: [
+            'Alors que vous approchez du parking, vos bras menacent de lâcher. Vous êtes prise de bouffées de chaleur malgré les températures négatives dehors.',
+            'Votre patience commence sérieusement à s’évaporer à force de chercher votre [[VOITURE]] entre les rangées. Vous ne l’aviez pas garée loin pourtant !'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **J-BRA**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'J-VOI', zone: 'grid2', word: 'VOITURE',
+          paragraphs: [
+            'Enfin ! Après être passée deux fois devant sans la voir, vous retrouvez votre véhicule. Le **TEMPS** de poser vos sacs au sol pour ouvrir le coffre, vous vous rendez compte qu’une **COUCHE** de givre a recouvert tout votre pare-brise. Comme si vous n’aviez que ça à faire... Une chose est sûre : pour repartir en toute sécurité, il va vous falloir [[GRATTER]].'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **J-VOI**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'J-GRA', zone: 'grid2', word: 'GRATTER',
+          paragraphs: [
+            'C’est bon ! Les achats sont rangés dans le coffre, l’habitacle a chauffé et le pare-brise est nickel. Cap sur le centre-ville pour la suite de l’opération Noël. Vous vous installez au volant, enclenchez la première... et rien ne se passe. Tiens, vous n’auriez pas oublié quelque chose ?'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **J-GRA**',
+            '➤ Arrêtez-vous là pour aujourd’hui',
+            '➤ Redémarrez demain en commençant par prendre la carte **E-JAU**'
+          ],
+          linkCard: { id: 'E-JAU', tab: 'enigmes', label: '🧩 Aller gratter l’énigme E-JAU →' }
+        },
+
+        // --- ZONE ROUGE (CENTRE VILLE) ---
+        {
+          id: 'R-001', zone: 'grid3', word: 'MOTEUR',
+          freeScratch: { gridId: 'grid3', coords: ['I3','I4','I5','I6','I7','I8'], label: 'Gratter I3 à I8 (Grille 3)' },
+          paragraphs: [
+            'Quelle tête en l’air : vous n’aviez pas démarré le moteur ! Contact mis, vous voilà enfin prête à filer direction le centre-ville. Là-bas, votre mission est loin d’être terminée. Le mieux, pour ne rien oublier, serait encore de jeter un œil à votre [[CARNET]].'
+          ],
+          actions: [
+            '➤ Prenez la grille **CENTRE VILLE**',
+            '➤ Grattez gratuitement les cases **I3 à I8**'
+          ]
+        },
+        {
+          id: 'R-CAR', zone: 'grid3', word: 'CARNET',
+          paragraphs: [
+            'Vous ouvrez votre carnet pour consulter votre liste... et impossible de déchiffrer un seul mot. Mais oui, vous aviez tout rédigé dans un langage codé au cas où votre copine tomberait dessus ! Sauf que maintenant, plus moyen de vous souvenir de votre propre code. Avant de savoir quoi acheter, pas le **CHOIX** : vous allez devoir mener l’[[ENQUÊTE]] sur vos propres hiéroglyphes.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **R-CAR**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'R-ENQ', zone: 'grid3', word: 'ENQUÊTE',
+          paragraphs: [
+            'Après une analyse détaillée de votre bouquin, vous remarquez quelque chose d’étrange : une **COUCHE** suspecte recouvre une partie de la page. Peut-être faudrait-il **GRATTER** la zone pour voir ce qui s’y cache ? En attendant, vous avez au moins réussi à décrypter le nom de la [[BOUTIQUE]] à laquelle vous devez absolument vous rendre.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **R-ENQ**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'R-BOU', zone: 'grid3', word: 'BOUTIQUE',
+          paragraphs: [
+            'Vous poussez la porte d’un adorable petit magasin qui regorge de trésors. Après quelques minutes de flânerie, bingo : vous dégotez un joli cadeau pour votre bien-aimée. Ravie de votre trouvaille, vous vous dites que vous avez bien mérité une petite [[PAUSE]]. Mais est-ce vraiment raisonnable avec le **TEMPS** qui passe ?'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **R-BOU**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'R-PAU', zone: 'grid3', word: 'PAUSE',
+          paragraphs: [
+            'Vous vous accordez tout de même cette petite parenthèse et cela vous fait un bien fou. Bon, par contre, ça ne vous a pas avancé à grand-chose. Allez, il va falloir rebrousser chemin et s’y remettre !'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **R-PAU**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'R-COU', zone: 'grid3', word: 'COUCHE',
+          paragraphs: [
+            'Vous parvenez enfin à retirer cette couche superficielle qui semblait masquer la suite. Tout ça pour découvrir... que c’est complètement [[VIDE]] en dessous. Super, aucune piste supplémentaire.',
+            'Le [[POIDS]] de vos sacs commence sérieusement à vous scier les épaules. Peut-être qu’il n’y a tout simplement plus rien à récupérer par ici.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **R-COU**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'R-POI', zone: 'grid3', word: 'POIDS',
+          paragraphs: [
+            'Vous vous répétez, mais tous ces sacs commencent à peser une tonne ! Un peu comme quand il faut porter les croquettes et la litière des chats. En parlant de chats et de poids, où en sont-ils avec l’arrivée de l’hiver ?'
+          ],
+          actions: [
+            '➤ Prenez la carte **Q-POI**'
+          ],
+          linkCard: { id: 'Q-POI', tab: 'questions', label: '❓ Aller gratter la question Q-POI →' }
+        },
+        {
+          id: 'R-VID', zone: 'grid3', word: 'VIDE',
+          paragraphs: [
+            'Face au constat de votre **CARNET** crypté d’un seul mot, vous vous perdez au fond de vos pensées. Soudain, une fanfare déboule dans la rue, [[MUSIQUE]] à fond, et vous tire brutalement de vos réflexions. Malheureusement, la clé de votre retour au calme — votre véhicule — se trouve pile dans la direction que prend la fanfare.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **R-VID**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'R-MUS', zone: 'grid3', word: 'MUSIQUE',
+          paragraphs: [
+            'Et c’est reparti pour le brouhaha et le chaos ambiant ! Entre les cuivres qui résonnent et la foule qui s’amasse encore et toujours, vous sentez que c’est trop pour vous. Il est grand [[TEMPS]] de mettre les voiles.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **R-MUS**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        },
+        {
+          id: 'R-TEM', zone: 'grid3', word: 'TEMPS',
+          paragraphs: [
+            'La fanfare s’éloigne enfin et le calme retombe. Vous slalomez tant bien que mal entre les retardataires du cortège et finissez par atteindre le parking. Vos sacs débordent à nouveau, mais est-ce suffisant ? De toute façon vous ne trouverez plus grand-chose pour ce soir : les rideaux des magasins se baissent un à un, il faut reprendre la **VOITURE**.'
+          ],
+          actions: [
+            '➤ Prenez la carte **E-ROU**'
+          ],
+          linkCard: { id: 'E-ROU', tab: 'enigmes', label: '🧩 Aller gratter l’énigme E-ROU →' }
+        },
+        {
+          id: 'R-098', zone: 'grid3', word: 'CHRONO',
+          paragraphs: [
+            'Il s’en est fallu de peu, mais vous avez réussi ! Mission accomplie dans les **TEMPS** : vous avez déniché tout ce qu’il vous fallait — enfin, l’essentiel.',
+            'Fière de votre parcours, vous reprenez la route vers la maison pour emballer cette montagne de cadeaux. Surtout pas de panique : vous pourrez toujours faire un saut en magasin pour les achats de dernière minute.'
+          ],
+          actions: [
+            '➤ Prenez le cadeau **R-098**',
+            '➤ Arrêtez-vous là pour aujourd’hui'
+          ]
+        }
+      ];
+
+      const ENIGMA_CARDS = [
+        {
+          id: 'E-VER',
+          zoneLabel: 'Zone Verte',
+          foilClass: 'foil-emerald',
+          accentColor: '#1f6e43',
+          answer: 'SILENCE',
+          unlocksCardId: 'J-001',
+          lines: [
+            'Bien que je sois fait d’or, on peut me rompre.',
+            'On peut me réduire à l’état de mort.',
+            'J’évite la radio de peur d’être brisé.'
+          ],
+          footer: '➤ Après résolution, prenez la carte **J-001**'
+        },
+        {
+          id: 'E-JAU',
+          zoneLabel: 'Zone Jaune',
+          foilClass: 'foil-gold',
+          accentColor: '#b8860b',
+          answer: 'MOTEUR',
+          unlocksCardId: 'R-001',
+          lines: [
+            'Élément ou d’action.',
+            'Thermique ou électrique.',
+            'Sans moi, difficile d’avancer.'
+          ],
+          footer: '➤ Après résolution, prenez la carte **R-001**'
+        },
+        {
+          id: 'E-ROU',
+          zoneLabel: 'Zone Rouge',
+          foilClass: 'foil-rose',
+          accentColor: '#9e2a2b',
+          answer: 'CHRONO',
+          unlocksCardId: 'R-098',
+          lines: [
+            'Certains dévorent le temps.',
+            'D’autres en suivent le cours.',
+            'Moi, je le mesure.'
+          ],
+          footer: '➤ Après résolution, prenez la carte **R-098**'
+        }
+      ];
+
+      const QUESTION_GROUPS = [
+        {
+          q: {
+            id: 'Q-CHO',
+            subtitle: 'Question · Choix',
+            text: 'Chorizo ou champignons : auquel des deux votre copine serait-elle prête à renoncer pour toujours ?',
+            posId: 'S-CHO-P',
+            negId: 'S-CHO-N'
+          },
+          pos: {
+            id: 'S-CHO-P',
+            type: 'pos',
+            label: 'Bien répondu',
+            text: 'Évidemment qu’elle renoncerait au chorizo, cet ingrédient que vous détestez ! Vous vous demandez quand même si elle aimerait autant les pizzas sans... Tiens, bonne idée : vous lui proposez d’en commander une cette semaine. Réponse immédiate : elle est partante (étonnant). Et c’est elle qui invite !'
+          },
+          neg: {
+            id: 'S-CHO-N',
+            type: 'neg',
+            label: 'Mal répondu',
+            text: 'Elle renoncerait au chorizo ? Difficile à croire. En cinq ans, les pizzas sans chorizo qu’elle a mangées avec vous se comptent sur les doigts d’une main et celles qu’elle a aimées, sur un seul doigt. À force d’en parler, votre estomac gargouille : cette semaine, vous commandez pizza. Et c’est vous qui invitez !'
+          }
+        },
+        {
+          q: {
+            id: 'Q-SUJ',
+            subtitle: 'Question · Sujet',
+            text: 'Quel était le sujet de TIPE en dernière année de prépa de votre copine ?',
+            posId: 'S-SUJ-P',
+            negId: 'S-SUJ-N'
+          },
+          pos: {
+            id: 'S-SUJ-P',
+            type: 'pos',
+            label: 'Bien répondu',
+            text: 'Quelle mémoire ! En même temps, difficile d’oublier un sujet qui fait autant penser à un brownie... Justement, ça fait une éternité que vous n’en avez pas mangé. Au même instant, un message de votre copine tombe : elle a une envie de chocolat et compte vous en préparer un cette semaine. De la vraie télépathie !'
+          },
+          neg: {
+            id: 'S-SUJ-N',
+            type: 'neg',
+            label: 'Mal répondu',
+            text: 'Punaise, impossible de retrouver le nom... Un gâteau ? Mais oui : brownie, le mouvement brownien ! Forcément, dès qu’elle en parle, vous pensez au chocolat et vous décrochez. Tant pis : vous lui envoyez un message pour lui annoncer que cette semaine, c’est vous qui préparez un brownie pour toutes les deux.'
+          }
+        },
+        {
+          q: {
+            id: 'Q-POI',
+            subtitle: 'Question · Poids',
+            text: 'Quel est le poids total de Gary + Bloom + Ekko à plus ou moins 100 grammes ?',
+            posId: 'S-POI-P',
+            negId: 'S-POI-N'
+          },
+          pos: {
+            id: 'S-POI-P',
+            type: 'pos',
+            label: 'Bien répondu',
+            text: 'Quel compas dans l’œil ! Facile pour Gary et Bloom, mais même sur le petit dernier, vous assurez. En parlant de forme, vos performances en course à pied vous reviennent et le cardio de votre copine aurait bien besoin d’un coup de boost. Objectif de la semaine : la motiver pour aller courir ensemble deux fois !'
+          },
+          neg: {
+            id: 'S-POI-N',
+            type: 'neg',
+            label: 'Mal répondu',
+            text: 'Pas vraiment convaincue par votre estimation... En même temps, dur de suivre le poids des trois chats quand vous n’arrivez déjà pas à suivre le vôtre ! Ça vous rappelle qu’il faudrait miser sur le renforcement musculaire avant de reprendre la course. C’est décidé : cette semaine, 3 séances de callisthénie avec votre copine !'
+          }
+        }
+      ];
+
+      /* Index rapides */
+      const STORY_BY_ID = {};
+      STORY_CARDS.forEach(c => { STORY_BY_ID[c.id] = c; });
+
+      const ALL_SCRATCHABLE_CARD_IDS = new Set([
+        ...ENIGMA_CARDS.map(e => e.id),
+        ...QUESTION_GROUPS.flatMap(g => [g.q.id, g.pos.id, g.neg.id])
+      ]);
+
+      /* -------------------------------------------------------------------------- */
+      /* 3. ÉTAT GLOBAL DE L'APPLICATION                                            */
+      /* -------------------------------------------------------------------------- */
+      const state = {
+        activeGridId: 'grid1',
+        zoom: 'confort',
+        scratched: {
+          grid1: new Set(),
+          grid2: new Set(),
+          grid3: new Set()
+        },
+        undoStack: [],
+        unlockedStory: new Set(['V-001']),
+        scratchedCards: new Set(),
+        solvedEnigmas: new Set(),
+        activeCardsTab: 'histoire',
+        zoneFilter: 'all',
+        pendingBannerCardId: null
+      };
+
+      /* -------------------------------------------------------------------------- */
+      /* 4. RÉFÉRENCES DOM                                                          */
+      /* -------------------------------------------------------------------------- */
+      const welcomeScreen = document.getElementById('welcomeScreen');
+      const btnStartAdventure = document.getElementById('btnStartAdventure');
+      const btnOpenWelcome = document.getElementById('btnOpenWelcome');
+
+      const topBarTitle = document.getElementById('topBarTitle');
+      const topBarSubtitle = document.getElementById('topBarSubtitle');
+      const btnOpenCards = document.getElementById('btnOpenCards');
+      const cardsBadge = document.getElementById('cardsBadge');
+      const btnUndo = document.getElementById('btnUndo');
+      const btnBackupModal = document.getElementById('btnBackupModal');
+
+      const sheetViewport = document.getElementById('sheetViewport');
+      const colHeadersRow = document.getElementById('colHeadersRow');
+      const rowHeadersCol = document.getElementById('rowHeadersCol');
+      const cellsLayer = document.getElementById('cellsLayer');
+      const footerZoneLabel = document.getElementById('footerZoneLabel');
+      const coordBadge = document.getElementById('coordBadge');
+      const scratchedCountText = document.getElementById('scratchedCountText');
+      const particleCanvas = document.getElementById('particleCanvas');
+      const pCtx = particleCanvas.getContext('2d');
+
+      const wordDiscoveredBanner = document.getElementById('wordDiscoveredBanner');
+      const discoveredWordLabel = document.getElementById('discoveredWordLabel');
+      const btnOpenDiscoveredWord = document.getElementById('btnOpenDiscoveredWord');
+      const btnDismissWordBanner = document.getElementById('btnDismissWordBanner');
+
+      // Panneau Cartes
+      const cardsOverlay = document.getElementById('cardsOverlay');
+      const btnCloseCards = document.getElementById('btnCloseCards');
+      const btnBackupFromCards = document.getElementById('btnBackupFromCards');
+      const cardsProgressText = document.getElementById('cardsProgressText');
+      const cardsScrollContainer = document.getElementById('cardsScrollContainer');
+      const histoireCardsList = document.getElementById('histoireCardsList');
+      const enigmesCardsList = document.getElementById('enigmesCardsList');
+      const questionsCardsList = document.getElementById('questionsCardsList');
+
+      // Modales & Toast
+      const backupBackdrop = document.getElementById('backupBackdrop');
+      const btnCloseBackup = document.getElementById('btnCloseBackup');
+      const backupExportInput = document.getElementById('backupExportInput');
+      const backupTotalCount = document.getElementById('backupTotalCount');
+      const btnCopyCode = document.getElementById('btnCopyCode');
+      const backupImportInput = document.getElementById('backupImportInput');
+      const btnRestoreCode = document.getElementById('btnRestoreCode');
+      const btnDownloadIcon = document.getElementById('btnDownloadIcon');
+      const btnAskResetGrid = document.getElementById('btnAskResetGrid');
+      const resetActiveLabel = document.getElementById('resetActiveLabel');
+      const btnAskResetAll = document.getElementById('btnAskResetAll');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const confirmIconBadge = document.getElementById('confirmIconBadge');
+      const confirmTitle = document.getElementById('confirmTitle');
+      const confirmMessage = document.getElementById('confirmMessage');
+      const btnConfirmCancel = document.getElementById('btnConfirmCancel');
+      const btnConfirmOk = document.getElementById('btnConfirmOk');
+      const toastBanner = document.getElementById('toastBanner');
+
+      let confirmCallback = null;
+      let toastTimer = null;
+      let bannerTimer = null;
+      let activeHighlightCol = null;
+      let activeHighlightRow = null;
+
+      /* -------------------------------------------------------------------------- */
+      /* 5. UTILITAIRES (NORMALISATION, TOAST, CONFIRMATION, PARTICULES)            */
+      /* -------------------------------------------------------------------------- */
+      function normalizeAnswer(str) {
+        return String(str || '')
+          .trim()
+          .toUpperCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^A-Z0-9]/g, '');
+      }
+
+      function showToast(msg, durationMs) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.remove('opacity-0');
+        toastBanner.classList.add('opacity-100');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('opacity-100');
+          toastBanner.classList.add('opacity-0');
+        }, durationMs || 2400);
+      }
+
+      function askConfirm(opts) {
+        confirmTitle.textContent = opts.title || 'Confirmation';
+        confirmMessage.textContent = opts.message || '';
+        confirmIconBadge.textContent = opts.icon || '⚠️';
+        confirmIconBadge.className = opts.iconClass || 'w-9 h-9 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center text-lg shrink-0';
+        btnConfirmOk.textContent = opts.okLabel || 'Confirmer';
+        btnConfirmOk.className = opts.okClass || 'px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors';
+        confirmCallback = opts.onConfirm || null;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      }
+
+      function closeConfirm() {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        confirmCallback = null;
+      }
+
+      function vibrateLight(ms) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(ms || 18);
+        } catch (_) {}
+      }
+
+      /* Particules métalliques sur la grille */
+      const particles = [];
+      let particleAnimId = null;
+
+      function resizeParticleCanvas() {
+        const w = cellsLayer.offsetWidth;
+        const h = cellsLayer.offsetHeight;
+        if (w > 0 && h > 0) {
+          particleCanvas.width = w;
+          particleCanvas.height = h;
+        }
+      }
+
+      function spawnGridParticles(cellEl) {
+        const grid = GRIDS_DATA[state.activeGridId];
+        const [r, g, b] = grid.particleTint;
+        const cx = cellEl.offsetLeft + cellEl.offsetWidth / 2;
+        const cy = cellEl.offsetTop + cellEl.offsetHeight / 2;
+
+        for (let i = 0; i < 11; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 1.1 + Math.random() * 2.6;
+          particles.push({
+            x: cx + (Math.random() - 0.5) * 8,
+            y: cy + (Math.random() - 0.5) * 8,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            size: 2 + Math.random() * 2.8,
+            alpha: 1,
+            color: `rgb(${Math.min(255, r + (Math.random() * 36 - 18))}, ${Math.min(255, g + (Math.random() * 36 - 18))}, ${Math.min(255, b + (Math.random() * 36 - 18))})`
+          });
+        }
+        if (!particleAnimId) runParticleLoop();
+      }
+
+      function runParticleLoop() {
+        pCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.14;
+          p.alpha -= 0.045;
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          pCtx.globalAlpha = p.alpha;
+          pCtx.fillStyle = p.color;
+          pCtx.fillRect(p.x, p.y, p.size, p.size);
+        }
+        pCtx.globalAlpha = 1;
+        if (particles.length > 0) {
+          particleAnimId = requestAnimationFrame(runParticleLoop);
+        } else {
+          particleAnimId = null;
+        }
+      }
+
+      /* Petits éclats rapides au grattage d'une carte E/Q/S */
+      function spawnCardSparks(clientX, clientY, colorHex) {
+        const colors = [colorHex || '#eab308', '#fef08a', '#cbd5e1', '#ffffff'];
+        for (let i = 0; i < 14; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'spark-dot';
+          dot.style.left = clientX + 'px';
+          dot.style.top = clientY + 'px';
+          dot.style.backgroundColor = colors[i % colors.length];
+          document.body.appendChild(dot);
+
+          const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.4;
+          const dist = 28 + Math.random() * 48;
+          requestAnimationFrame(() => {
+            dot.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px) scale(0.3)`;
+            dot.style.opacity = '0';
+          });
+          setTimeout(() => dot.remove(), 440);
+        }
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 6. PERSISTANCE LOCALSTORAGE & CODE DE SAUVEGARDE V2 (RÉTROCOMPATIBLE V1)   */
+      /* -------------------------------------------------------------------------- */
+      function getTotalScratchedCells() {
+        return state.scratched.grid1.size + state.scratched.grid2.size + state.scratched.grid3.size;
+      }
+
+      function syncUnlockedFromCompletedWords() {
+        ['grid1', 'grid2', 'grid3'].forEach(gId => {
+          const grid = GRIDS_DATA[gId];
+          const set = state.scratched[gId];
+          grid.words.forEach(w => {
+            if (w.coords.every(c => set.has(c))) {
+              state.unlockedStory.add(w.cardId);
+            }
+          });
+        });
+        state.unlockedStory.add('V-001');
+      }
+
+      function saveState() {
+        try {
+          const payload = {
+            v: 2,
+            activeGridId: state.activeGridId,
+            zoom: state.zoom,
+            scratched: {
+              grid1: Array.from(state.scratched.grid1),
+              grid2: Array.from(state.scratched.grid2),
+              grid3: Array.from(state.scratched.grid3)
+            },
+            unlockedStory: Array.from(state.unlockedStory),
+            scratchedCards: Array.from(state.scratchedCards),
+            solvedEnigmas: Array.from(state.solvedEnigmas)
+          };
+          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(payload));
+        } catch (err) {
+          console.warn('Sauvegarde localStorage impossible :', err);
+        }
+      }
+
+      function loadState() {
+        try {
+          const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+          if (rawV2) {
+            const data = JSON.parse(rawV2);
+            if (data && data.scratched) {
+              ['grid1', 'grid2', 'grid3'].forEach(gId => {
+                state.scratched[gId] = new Set(
+                  (Array.isArray(data.scratched[gId]) ? data.scratched[gId] : []).filter(c => COORD_REGEX.test(c))
+                );
+              });
+            }
+            if (Array.isArray(data.unlockedStory)) {
+              state.unlockedStory = new Set(data.unlockedStory.filter(id => Boolean(STORY_BY_ID[id])));
+            }
+            if (Array.isArray(data.scratchedCards)) {
+              state.scratchedCards = new Set(data.scratchedCards.filter(id => ALL_SCRATCHABLE_CARD_IDS.has(id)));
+            }
+            if (Array.isArray(data.solvedEnigmas)) {
+              state.solvedEnigmas = new Set(data.solvedEnigmas);
+            }
+            if (data.activeGridId && GRIDS_DATA[data.activeGridId]) state.activeGridId = data.activeGridId;
+            if (['global', 'confort', 'grand'].includes(data.zoom)) state.zoom = data.zoom;
+            syncUnlockedFromCompletedWords();
+            return;
+          }
+
+          // Rétrocompatibilité avec l'ancienne sauvegarde V1
+          const rawV1 = localStorage.getItem(LEGACY_STORAGE_KEY_V1);
+          if (rawV1) {
+            const legacy = JSON.parse(rawV1);
+            if (legacy && legacy.scratched) {
+              ['grid1', 'grid2', 'grid3'].forEach(gId => {
+                state.scratched[gId] = new Set(
+                  (Array.isArray(legacy.scratched[gId]) ? legacy.scratched[gId] : []).filter(c => COORD_REGEX.test(c))
+                );
+              });
+            }
+            syncUnlockedFromCompletedWords();
+            saveState();
+          }
+        } catch (err) {
+          console.warn('Chargement localStorage impossible :', err);
+        }
+      }
+
+      function encodeBackupCode() {
+        const g1 = Array.from(state.scratched.grid1).join(',');
+        const g2 = Array.from(state.scratched.grid2).join(',');
+        const g3 = Array.from(state.scratched.grid3).join(',');
+        const u  = Array.from(state.unlockedStory).join(',');
+        const s  = Array.from(state.scratchedCards).join(',');
+        const e  = Array.from(state.solvedEnigmas).join(',');
+        return `V2|1:${g1}|2:${g2}|3:${g3}|U:${u}|S:${s}|E:${e}`;
+      }
+
+      function importBackupCode(rawStr) {
+        const cleaned = String(rawStr || '').trim();
+        if (!cleaned.startsWith('V2|') && !cleaned.startsWith('V1|')) {
+          return { ok: false, error: 'Le code doit commencer par V2| ou V1|.' };
+        }
+        const parts = cleaned.split('|').slice(1);
+        const nextScratched = { grid1: new Set(), grid2: new Set(), grid3: new Set() };
+        const nextUnlocked = new Set(['V-001']);
+        const nextScratchedCards = new Set();
+        const nextSolved = new Set();
+
+        const mapGrid = { '1': 'grid1', '2': 'grid2', '3': 'grid3' };
+
+        for (const part of parts) {
+          const idx = part.indexOf(':');
+          if (idx === -1) continue;
+          const key = part.slice(0, idx).trim();
+          const val = part.slice(idx + 1).trim();
+          if (!val) continue;
+          const items = val.split(',').map(x => x.trim()).filter(Boolean);
+
+          if (mapGrid[key]) {
+            const target = nextScratched[mapGrid[key]];
+            items.forEach(c => {
+              const up = c.toUpperCase();
+              if (COORD_REGEX.test(up)) target.add(up);
+            });
+          } else if (key === 'U') {
+            items.forEach(id => { if (STORY_BY_ID[id]) nextUnlocked.add(id); });
+          } else if (key === 'S') {
+            items.forEach(id => { if (ALL_SCRATCHABLE_CARD_IDS.has(id)) nextScratchedCards.add(id); });
+          } else if (key === 'E') {
+            items.forEach(id => { nextSolved.add(id); });
+          }
+        }
+
+        state.scratched = nextScratched;
+        state.unlockedStory = nextUnlocked;
+        state.scratchedCards = nextScratchedCards;
+        state.solvedEnigmas = nextSolved;
+        state.undoStack = [];
+        syncUnlockedFromCompletedWords();
+        saveState();
+        return { ok: true };
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 7. ÉCRAN D'ACCUEIL (SCROLLTOP = 0 + BOUTON ADAPTATIF)                      */
+      /* -------------------------------------------------------------------------- */
+      function updateWelcomeButton() {
+        const total = getTotalScratchedCells();
+        if (total > 0) {
+          btnStartAdventure.textContent = `Reprendre l’aventure (${total} ${total > 1 ? 'cases grattées' : 'case grattée'}) 🎁`;
+        } else {
+          btnStartAdventure.textContent = 'Commencer l’aventure 🎁';
+        }
+      }
+
+      function openWelcome() {
+        updateWelcomeButton();
+        welcomeScreen.classList.remove('is-hidden');
+        welcomeScreen.scrollTop = 0;
+        requestAnimationFrame(() => {
+          welcomeScreen.scrollTop = 0;
+        });
+      }
+
+      function closeWelcome() {
+        welcomeScreen.classList.add('is-hidden');
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 8. RENDU DES 3 GRILLES 24x16 & ZOOM                                        */
+      /* -------------------------------------------------------------------------- */
+      function applyThemeForGrid(gridId) {
+        const g = GRIDS_DATA[gridId];
+        const root = document.documentElement.style;
+        root.setProperty('--theme-color', g.themeColor);
+        root.setProperty('--theme-bg-soft', g.themeSoft);
+        root.setProperty('--foil-c1', g.foilPalette[0]);
+        root.setProperty('--foil-c2', g.foilPalette[1]);
+        root.setProperty('--foil-c3', g.foilPalette[2]);
+        root.setProperty('--foil-c4', g.foilPalette[3]);
+        document.getElementById('metaThemeColor').setAttribute('content', g.themeColor);
+      }
+
+      function updateZoomSizes() {
+        const vw = Math.max(300, sheetViewport.clientWidth - 28);
+        let cellSize = 36;
+        let hdrW = 28;
+        let hdrH = 26;
+
+        if (state.zoom === 'global') {
+          hdrW = 20;
+          hdrH = 20;
+          cellSize = Math.max(11, Math.min(28, Math.floor((vw - hdrW - 14) / NUM_COLS)));
+        } else if (state.zoom === 'confort') {
+          hdrW = 28;
+          hdrH = 26;
+          cellSize = window.innerWidth < 640 ? 34 : 38;
+        } else {
+          hdrW = 32;
+          hdrH = 30;
+          cellSize = window.innerWidth < 640 ? 48 : 52;
+        }
+
+        const root = document.documentElement.style;
+        root.setProperty('--cell-size', cellSize + 'px');
+        root.setProperty('--hdr-w', hdrW + 'px');
+        root.setProperty('--hdr-h', hdrH + 'px');
+
+        cellsLayer.classList.toggle('zoom-global-compact', cellSize < 22);
+
+        document.querySelectorAll('.zoom-btn').forEach(btn => {
+          const active = btn.dataset.zoom === state.zoom;
+          btn.className = active
+            ? 'zoom-btn px-2.5 py-1 rounded-md text-[11px] font-semibold bg-white text-slate-900 shadow-sm transition-all'
+            : 'zoom-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-600 hover:text-slate-900 transition-all';
+        });
+
+        requestAnimationFrame(resizeParticleCanvas);
+      }
+
+      function highlightHeaders(colLetter, rowNum) {
+        if (activeHighlightCol) activeHighlightCol.classList.remove('hdr-active');
+        if (activeHighlightRow) activeHighlightRow.classList.remove('hdr-active');
+
+        const colEl = colHeadersRow.querySelector(`[data-col="${colLetter}"]`);
+        const rowEl = rowHeadersCol.querySelector(`[data-row="${rowNum}"]`);
+        if (colEl) {
+          colEl.classList.add('hdr-active');
+          activeHighlightCol = colEl;
+        }
+        if (rowEl) {
+          rowEl.classList.add('hdr-active');
+          activeHighlightRow = rowEl;
+        }
+        coordBadge.textContent = `${colLetter}${rowNum}`;
+      }
+
+      function updateCountersAndTabs() {
+        const g = GRIDS_DATA[state.activeGridId];
+        const count = state.scratched[state.activeGridId].size;
+
+        topBarTitle.textContent = g.title;
+        topBarSubtitle.textContent = `${g.subtitle} · ${count} ${count > 1 ? 'cases grattées' : 'case grattée'}`;
+        footerZoneLabel.textContent = g.subtitle;
+        scratchedCountText.textContent = `${count} ${count > 1 ? 'grattées' : 'grattée'}`;
+
+        ['grid1', 'grid2', 'grid3'].forEach(id => {
+          const el = document.getElementById('tabCount-' + id);
+          if (el) el.textContent = String(state.scratched[id].size);
+
+          const tab = document.getElementById('tab-' + id);
+          const isActive = id === state.activeGridId;
+          tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          tab.className = isActive
+            ? 'grid-tab flex flex-col items-center justify-center py-1 px-1 rounded-lg text-center bg-white text-slate-900 shadow-sm ring-1 ring-slate-200 transition-all duration-150'
+            : 'grid-tab flex flex-col items-center justify-center py-1 px-1 rounded-lg text-center text-slate-600 hover:text-slate-900 transition-all duration-150';
+        });
+
+        btnUndo.disabled = state.undoStack.length === 0;
+        resetActiveLabel.textContent = `🧹 Recouvrir uniquement « ${g.title} »`;
+
+        // Badge du bouton 🃏 Cartes
+        const unlockedCount = state.unlockedStory.size;
+        cardsBadge.textContent = String(unlockedCount);
+        cardsProgressText.textContent = `${unlockedCount} / ${STORY_CARDS.length} cartes Histoire · ${state.scratchedCards.size} / ${ALL_SCRATCHABLE_CARD_IDS.size} tickets grattés`;
+      }
+
+      function renderActiveGrid() {
+        const g = GRIDS_DATA[state.activeGridId];
+        const scratchedSet = state.scratched[state.activeGridId];
+        applyThemeForGrid(state.activeGridId);
+
+        // En-têtes de colonnes A..X
+        colHeadersRow.innerHTML = '<div class="sticky-corner">★</div>';
+        const colFrag = document.createDocumentFragment();
+        COLS.forEach(c => {
+          const d = document.createElement('div');
+          d.className = 'col-hdr';
+          d.dataset.col = c;
+          d.textContent = c;
+          colFrag.appendChild(d);
+        });
+        colHeadersRow.appendChild(colFrag);
+
+        // En-têtes de lignes 1..16
+        rowHeadersCol.innerHTML = '';
+        const rowFrag = document.createDocumentFragment();
+        for (let r = 1; r <= NUM_ROWS; r++) {
+          const d = document.createElement('div');
+          d.className = 'row-hdr';
+          d.dataset.row = String(r);
+          d.textContent = String(r);
+          rowFrag.appendChild(d);
+        }
+        rowHeadersCol.appendChild(rowFrag);
+
+        // 384 cases
+        cellsLayer.innerHTML = '';
+        const cellsFrag = document.createDocumentFragment();
+
+        for (let r = 1; r <= NUM_ROWS; r++) {
+          for (let cIdx = 0; cIdx < NUM_COLS; cIdx++) {
+            const colLetter = COLS[cIdx];
+            const coord = colLetter + r;
+            const info = g.cells[coord];
+            const isRevealed = scratchedSet.has(coord);
+
+            const cell = document.createElement('div');
+            cell.className = 'grid-cell' + (isRevealed ? ' is-revealed' : '');
+            cell.dataset.coord = coord;
+            cell.dataset.col = colLetter;
+            cell.dataset.row = String(r);
+
+            if (info) {
+              const span = document.createElement('span');
+              span.className = 'cell-letter';
+              span.textContent = info.l;
+              cell.appendChild(span);
+
+              if (info.b) {
+                if (info.b.includes('t')) {
+                  const b = document.createElement('span'); b.className = 'word-bar word-bar-top'; cell.appendChild(b);
+                }
+                if (info.b.includes('b')) {
+                  const b = document.createElement('span'); b.className = 'word-bar word-bar-bottom'; cell.appendChild(b);
+                }
+                if (info.b.includes('l')) {
+                  const b = document.createElement('span'); b.className = 'word-bar word-bar-left'; cell.appendChild(b);
+                }
+                if (info.b.includes('r')) {
+                  const b = document.createElement('span'); b.className = 'word-bar word-bar-right'; cell.appendChild(b);
+                }
+              }
+            }
+
+            const foil = document.createElement('div');
+            foil.className = 'cell-foil';
+            const coordSpan = document.createElement('span');
+            coordSpan.className = 'foil-coord';
+            coordSpan.textContent = coord;
+            foil.appendChild(coordSpan);
+            cell.appendChild(foil);
+
+            cellsFrag.appendChild(cell);
+          }
+        }
+        cellsLayer.appendChild(cellsFrag);
+        activeHighlightCol = null;
+        activeHighlightRow = null;
+        coordBadge.textContent = 'Case —';
+
+        updateZoomSizes();
+        updateCountersAndTabs();
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 9. INTERACTION 1 CLIC = 1 CASE GRATTÉE + DÉTECTION AUTOMATIQUE DE MOT      */
+      /* -------------------------------------------------------------------------- */
+      function showWordDiscoveredBanner(wordLabel, cardId) {
+        state.pendingBannerCardId = cardId;
+        discoveredWordLabel.textContent = `${wordLabel} (${cardId})`;
+        wordDiscoveredBanner.classList.remove('hidden');
+        wordDiscoveredBanner.classList.add('flex');
+        if (bannerTimer) clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => {
+          wordDiscoveredBanner.classList.add('hidden');
+          wordDiscoveredBanner.classList.remove('flex');
+        }, 9000);
+      }
+
+      function checkNewlyCompletedWords(gridId, changedCoord) {
+        const g = GRIDS_DATA[gridId];
+        const set = state.scratched[gridId];
+        const newlyCompleted = [];
+
+        g.words.forEach(w => {
+          if (w.coords.includes(changedCoord) && w.coords.every(c => set.has(c))) {
+            state.unlockedStory.add(w.cardId);
+            newlyCompleted.push(w);
+          }
+        });
+
+        if (newlyCompleted.length > 0) {
+          const w = newlyCompleted[0];
+          showWordDiscoveredBanner(w.label, w.cardId);
+          vibrateLight(30);
+        }
+      }
+
+      function scratchCellByCoord(coord, cellEl) {
+        const gId = state.activeGridId;
+        const set = state.scratched[gId];
+        if (set.has(coord)) return;
+
+        set.add(coord);
+        state.undoStack.push({ gridId: gId, coord });
+        if (state.undoStack.length > 100) state.undoStack.shift();
+
+        const foil = cellEl.querySelector('.cell-foil');
+        if (foil) {
+          foil.classList.add('is-peeling');
+          setTimeout(() => {
+            cellEl.classList.add('is-revealed', 'just-revealed');
+            foil.classList.remove('is-peeling');
+            setTimeout(() => cellEl.classList.remove('just-revealed'), 450);
+          }, 215);
+        } else {
+          cellEl.classList.add('is-revealed');
+        }
+
+        spawnGridParticles(cellEl);
+        vibrateLight(14);
+        checkNewlyCompletedWords(gId, coord);
+        saveState();
+        updateCountersAndTabs();
+      }
+
+      /* Protection anti-dérapage lors du défilement tactile (< 8px = clic valide) */
+      let pointerDownInfo = null;
+
+      cellsLayer.addEventListener('pointerdown', (e) => {
+        const cell = e.target.closest('.grid-cell');
+        if (!cell) return;
+        pointerDownInfo = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          coord: cell.dataset.coord,
+          col: cell.dataset.col,
+          row: cell.dataset.row,
+          cell
+        };
+        highlightHeaders(cell.dataset.col, cell.dataset.row);
+      });
+
+      cellsLayer.addEventListener('pointerup', (e) => {
+        if (!pointerDownInfo || pointerDownInfo.pointerId !== e.pointerId) return;
+        const dx = Math.abs(e.clientX - pointerDownInfo.startX);
+        const dy = Math.abs(e.clientY - pointerDownInfo.startY);
+        const info = pointerDownInfo;
+        pointerDownInfo = null;
+
+        if (dx <= TAP_MOVE_THRESHOLD_PX && dy <= TAP_MOVE_THRESHOLD_PX) {
+          scratchCellByCoord(info.coord, info.cell);
+        }
+      });
+
+      cellsLayer.addEventListener('pointercancel', () => {
+        pointerDownInfo = null;
+      });
+
+      function undoLastScratch() {
+        if (state.undoStack.length === 0) return;
+        const last = state.undoStack.pop();
+        state.scratched[last.gridId].delete(last.coord);
+
+        if (last.gridId !== state.activeGridId) {
+          state.activeGridId = last.gridId;
+          renderActiveGrid();
+        } else {
+          const cellEl = cellsLayer.querySelector(`[data-coord="${last.coord}"]`);
+          if (cellEl) {
+            cellEl.classList.remove('is-revealed', 'just-revealed');
+          }
+          updateCountersAndTabs();
+        }
+        saveState();
+        showToast(`Case ${last.coord} recouverte`);
+      }
+
+      /* Grattage groupé gratuit (ex: R1..R8, K7..Q7, I3..I8) */
+      function freeScratchCoords(gridId, coords) {
+        state.activeGridId = gridId;
+        coords.forEach(c => {
+          state.scratched[gridId].add(c);
+        });
+        syncUnlockedFromCompletedWords();
+        saveState();
+        closeCardsOverlay();
+        renderActiveGrid();
+        showToast(`Cases ${coords[0]} à ${coords[coords.length - 1]} grattées !`);
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 10. PANNEAU « 🃏 CARTES » (HISTOIRE + ÉNIGMES E + QUESTIONS Q & DÉFIS S)   */
+      /* -------------------------------------------------------------------------- */
+      function openCardsOverlay(tabName, focusCardId) {
+        if (tabName) state.activeCardsTab = tabName;
+        if (focusCardId && STORY_BY_ID[focusCardId]) {
+          state.zoneFilter = 'all';
+        }
+        cardsOverlay.classList.remove('hidden');
+        cardsOverlay.classList.add('flex');
+        switchCardsTab(state.activeCardsTab);
+        renderAllCardsPanels();
+
+        if (focusCardId) {
+          requestAnimationFrame(() => {
+            const target = document.getElementById('card-el-' + focusCardId);
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              target.classList.remove('card-highlight-pulse');
+              void target.offsetWidth;
+              target.classList.add('card-highlight-pulse');
+            }
+          });
+        } else {
+          cardsScrollContainer.scrollTop = 0;
+        }
+      }
+
+      function closeCardsOverlay() {
+        cardsOverlay.classList.add('hidden');
+        cardsOverlay.classList.remove('flex');
+      }
+
+      function switchCardsTab(tabName) {
+        state.activeCardsTab = tabName;
+        document.querySelectorAll('.cards-tab-btn').forEach(btn => {
+          const active = btn.dataset.cardstab === tabName;
+          btn.className = active
+            ? 'cards-tab-btn py-2 px-1.5 rounded-lg text-[11.5px] sm:text-xs font-bold bg-white text-slate-900 shadow-sm transition-all'
+            : 'cards-tab-btn py-2 px-1.5 rounded-lg text-[11.5px] sm:text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+        });
+
+        ['histoire', 'enigmes', 'questions'].forEach(t => {
+          const panel = document.getElementById('cardsPanel-' + t);
+          if (panel) panel.classList.toggle('hidden', t !== tabName);
+        });
+      }
+
+      function getZoneMeta(zoneId) {
+        if (zoneId === 'grid1') return { name: 'Zone Verte', badgeBg: 'bg-emerald-50 text-[#1f6e43] border-emerald-200', border: '#1f6e43' };
+        if (zoneId === 'grid2') return { name: 'Zone Jaune', badgeBg: 'bg-amber-50 text-[#926806] border-amber-300', border: '#b8860b' };
+        return { name: 'Zone Rouge', badgeBg: 'bg-rose-50 text-[#9e2a2b] border-rose-200', border: '#9e2a2b' };
+      }
+
+      function renderHistoireCards() {
+        histoireCardsList.innerHTML = '';
+        const filtered = STORY_CARDS.filter(c => state.zoneFilter === 'all' || c.zone === state.zoneFilter);
+
+        filtered.forEach(card => {
+          const zm = getZoneMeta(card.zone);
+          const isUnlocked = state.unlockedStory.has(card.id);
+
+          const wrap = document.createElement('article');
+          wrap.id = 'card-el-' + card.id;
+          wrap.className = 'bg-white rounded-2xl shadow-sm border-2 overflow-hidden transition-all';
+          wrap.style.borderColor = isUnlocked ? zm.border : '#cbd5e1';
+
+          if (!isUnlocked) {
+            // Carte verrouillée anti-spoiler
+            wrap.innerHTML = `
+              <button type="button" data-unlock-story="${card.id}"
+                class="w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 bg-slate-50/90 hover:bg-slate-100 transition-colors">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="w-9 h-9 rounded-xl bg-slate-200/80 text-slate-600 flex items-center justify-center text-base shrink-0">🔒</span>
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="font-mono font-bold text-xs text-slate-800">Carte ${card.id}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${zm.badgeBg}">${zm.name}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate">Mot à découvrir sur la grille</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-400 shrink-0">Ouvrir →</span>
+              </button>
+            `;
+          } else {
+            // Carte Histoire débloquée
+            const parasHtml = card.paragraphs
+              .map(p => `<p>${formatOualHtml(p)}</p>`)
+              .join('');
+
+            const actionsHtml = card.actions
+              .map(a => `<div class="text-xs font-semibold text-slate-800">${formatOualHtml(a)}</div>`)
+              .join('');
+
+            const linkBtnHtml = card.linkCard
+              ? `<button type="button" data-jump-card="${card.linkCard.id}" data-jump-tab="${card.linkCard.tab}"
+                   class="mt-2.5 w-full py-2.5 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-amber-300 text-xs font-bold shadow-sm transition-all">
+                   ${card.linkCard.label}
+                 </button>`
+              : '';
+
+            const freeScratchBtnHtml = card.freeScratch
+              ? `<button type="button" data-free-scratch="${card.id}"
+                   class="mt-2 w-full py-2 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] text-emerald-900 border border-emerald-200 text-xs font-bold transition-all">
+                   ✨ ${card.freeScratch.label}
+                 </button>`
+              : '';
+
+            wrap.innerHTML = `
+              <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/60">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-2 py-0.5 rounded-lg font-mono font-extrabold text-[11px] text-white shrink-0" style="background-color: ${zm.border};">
+                    ${card.id}
+                  </span>
+                  <h3 class="sheet-title-serif font-bold text-base text-slate-900 truncate">${card.word}</h3>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${zm.badgeBg}">${zm.name}</span>
+              </div>
+              <div class="p-4 space-y-2.5 text-[13.5px] leading-relaxed text-slate-700 select-text">
+                ${parasHtml}
+                <div class="mt-3 pt-2.5 border-t border-slate-100 space-y-1">
+                  ${actionsHtml}
+                </div>
+                ${freeScratchBtnHtml}
+                ${linkBtnHtml}
+              </div>
+            `;
+          }
+
+          histoireCardsList.appendChild(wrap);
+        });
+      }
+
+      function renderEnigmaCards() {
+        enigmesCardsList.innerHTML = '';
+
+        ENIGMA_CARDS.forEach(enigma => {
+          const isScratched = state.scratchedCards.has(enigma.id);
+          const isSolved = state.solvedEnigmas.has(enigma.id);
+
+          const cardEl = document.createElement('article');
+          cardEl.id = 'card-el-' + enigma.id;
+          cardEl.className = 'relative bg-white rounded-2xl shadow-sm border-2 overflow-hidden min-h-[195px] transition-all';
+          cardEl.style.borderColor = enigma.accentColor;
+
+          const linesHtml = enigma.lines.map(l => `<p class="italic">${l}</p>`).join('');
+
+          const solvedBlockHtml = isSolved
+            ? `
+              <div class="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 p-3 space-y-2">
+                <div class="text-xs font-bold text-emerald-900">✅ Bravo ! Réponse : <span class="uppercase">${enigma.answer}</span></div>
+                <button type="button" data-open-story="${enigma.unlocksCardId}"
+                  class="w-full py-2 px-3 rounded-xl bg-[#1f6e43] hover:brightness-110 active:scale-[0.99] text-white text-xs font-bold transition-all">
+                  📖 Ouvrir la carte ${enigma.unlocksCardId} →
+                </button>
+              </div>
+            `
+            : `
+              <form class="mt-3 space-y-2" data-enigma-form="${enigma.id}">
+                <div class="flex gap-1.5">
+                  <input type="text" autocomplete="off" spellcheck="false" placeholder="Votre réponse..."
+                    class="enigma-input flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 select-text" />
+                  <button type="submit"
+                    class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold shrink-0 transition-all">
+                    Vérifier
+                  </button>
+                </div>
+                <p class="enigma-feedback hidden text-[11.5px] font-semibold text-rose-600"></p>
+              </form>
+            `;
+
+          cardEl.innerHTML = `
+            <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg font-mono font-extrabold text-[11px] text-white" style="background-color: ${enigma.accentColor};">
+                  ${enigma.id}
+                </span>
+                <span class="font-bold text-xs text-slate-800">Énigme · ${enigma.zoneLabel}</span>
+              </div>
+              <button type="button" data-recover-card="${enigma.id}" title="Recouvrir la carte"
+                class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-semibold transition-colors">
+                ↩️
+              </button>
+            </div>
+            <div class="p-4">
+              <div class="space-y-1 text-sm text-slate-800 leading-relaxed select-text">
+                ${linesHtml}
+              </div>
+              <div class="mt-3 text-xs font-semibold text-slate-700">${formatOualHtml(enigma.footer)}</div>
+              ${solvedBlockHtml}
+            </div>
+            ${!isScratched ? `
+              <div class="scratch-card-foil ${enigma.foilClass}" data-scratch-card="${enigma.id}" data-spark-color="${enigma.accentColor}">
+                <span class="px-3 py-1 rounded-full bg-slate-900/85 text-white font-mono font-extrabold text-sm tracking-wider shadow">
+                  ${enigma.id}
+                </span>
+                <span class="mt-2 text-xs font-bold text-slate-900/85">Énigme · ${enigma.zoneLabel}</span>
+                <span class="mt-2.5 px-3 py-1 rounded-full bg-white/75 text-slate-900 text-[11.5px] font-bold shadow-sm">
+                  🪙 Toucher pour gratter
+                </span>
+              </div>
+            ` : ''}
+          `;
+
+          enigmesCardsList.appendChild(cardEl);
+        });
+      }
+
+      function renderQuestionAndChallengeCards() {
+        questionsCardsList.innerHTML = '';
+
+        QUESTION_GROUPS.forEach(group => {
+          const section = document.createElement('div');
+          section.className = 'space-y-2.5';
+
+          // 1. Carte Question (Q) à gratter
+          const qScratched = state.scratchedCards.has(group.q.id);
+          const qEl = document.createElement('article');
+          qEl.id = 'card-el-' + group.q.id;
+          qEl.className = 'relative bg-white rounded-2xl shadow-sm border-2 border-amber-500/80 overflow-hidden min-h-[155px] transition-all';
+
+          qEl.innerHTML = `
+            <div class="px-4 py-2 border-b border-amber-100 flex items-center justify-between gap-2 bg-amber-50/70">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg font-mono font-extrabold text-[11px] bg-amber-600 text-white">${group.q.id}</span>
+                <span class="font-bold text-xs text-amber-950">${group.q.subtitle}</span>
+              </div>
+              <button type="button" data-recover-card="${group.q.id}" title="Recouvrir la carte"
+                class="px-2 py-1 rounded-lg bg-white/80 hover:bg-white text-slate-600 text-[11px] font-semibold border border-amber-200 transition-colors">
+                ↩️
+              </button>
+            </div>
+            <div class="p-4 space-y-3">
+              <p class="text-sm font-semibold text-slate-900 leading-relaxed select-text">${group.q.text}</p>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" data-jump-card="${group.q.posId}" data-jump-tab="questions"
+                  class="py-2 px-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-900 border border-emerald-200 text-xs font-bold transition-all">
+                  ✅ Bien répondu → ${group.q.posId}
+                </button>
+                <button type="button" data-jump-card="${group.q.negId}" data-jump-tab="questions"
+                  class="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-[0.98] text-rose-900 border border-rose-200 text-xs font-bold transition-all">
+                  ❌ Mal répondu → ${group.q.negId}
+                </button>
+              </div>
+            </div>
+            ${!qScratched ? `
+              <div class="scratch-card-foil foil-gold" data-scratch-card="${group.q.id}" data-spark-color="#d97706">
+                <span class="px-3 py-1 rounded-full bg-slate-900/85 text-amber-300 font-mono font-extrabold text-sm tracking-wider shadow">
+                  ${group.q.id}
+                </span>
+                <span class="mt-1.5 text-xs font-bold text-amber-950">${group.q.subtitle}</span>
+                <span class="mt-2.5 px-3 py-1 rounded-full bg-white/80 text-slate-900 text-[11.5px] font-bold shadow-sm">
+                  🪙 Toucher pour gratter
+                </span>
+              </div>
+            ` : ''}
+          `;
+          section.appendChild(qEl);
+
+          // 2. Les deux cartes Réponses / Défis (S-...-P et S-...-N)
+          const sGrid = document.createElement('div');
+          sGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5';
+
+          [group.pos, group.neg].forEach(sCard => {
+            const isPos = sCard.type === 'pos';
+            const sScratched = state.scratchedCards.has(sCard.id);
+            const borderCls = isPos ? 'border-emerald-500/70' : 'border-rose-400/80';
+            const headerCls = isPos ? 'bg-emerald-50/70 border-emerald-100' : 'bg-rose-50/70 border-rose-100';
+            const pillCls = isPos ? 'bg-[#1f6e43] text-white' : 'bg-[#9e2a2b] text-white';
+            const foilCls = isPos ? 'foil-emerald' : 'foil-rose';
+            const sparkHex = isPos ? '#1f6e43' : '#9e2a2b';
+
+            const sEl = document.createElement('article');
+            sEl.id = 'card-el-' + sCard.id;
+            sEl.className = `relative bg-white rounded-2xl shadow-sm border-2 ${borderCls} overflow-hidden min-h-[155px] transition-all`;
+
+            sEl.innerHTML = `
+              <div class="px-3.5 py-2 border-b ${headerCls} flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-lg font-mono font-extrabold text-[11px] ${pillCls}">${sCard.id}</span>
+                  <span class="text-[11px] font-bold ${isPos ? 'text-emerald-900' : 'text-rose-900'}">${isPos ? '✅' : '❌'} ${sCard.label}</span>
+                </div>
+                <button type="button" data-recover-card="${sCard.id}" title="Recouvrir la carte"
+                  class="px-2 py-1 rounded-lg bg-white/80 hover:bg-white text-slate-600 text-[11px] font-semibold border border-slate-200 transition-colors">
+                  ↩️
+                </button>
+              </div>
+              <div class="p-3.5 text-[13px] leading-relaxed text-slate-700 select-text">
+                ${sCard.text}
+              </div>
+              ${!sScratched ? `
+                <div class="scratch-card-foil ${foilCls}" data-scratch-card="${sCard.id}" data-spark-color="${sparkHex}">
+                  <span class="px-3 py-1 rounded-full bg-slate-900/85 text-white font-mono font-extrabold text-xs tracking-wider shadow">
+                    ${sCard.id}
+                  </span>
+                  <span class="mt-1.5 text-[11.5px] font-bold text-slate-900/85">${isPos ? '✅ Bien répondu' : '❌ Mal répondu'}</span>
+                  <span class="mt-2 px-3 py-1 rounded-full bg-white/80 text-slate-900 text-[11px] font-bold shadow-sm">
+                    🪙 Toucher pour gratter
+                  </span>
+                </div>
+              ` : ''}
+            `;
+
+            sGrid.appendChild(sEl);
+          });
+
+          section.appendChild(sGrid);
+          questionsCardsList.appendChild(section);
+        });
+      }
+
+      function renderAllCardsPanels() {
+        renderHistoireCards();
+        renderEnigmaCards();
+        renderQuestionAndChallengeCards();
+        updateCountersAndTabs();
+      }
+
+      /* Délégation d'événements dans le panneau Cartes */
+      cardsOverlay.addEventListener('click', (e) => {
+        // 1. Gratter une carte E / Q / S
+        const foil = e.target.closest('[data-scratch-card]');
+        if (foil) {
+          const cardId = foil.dataset.scratchCard;
+          const sparkColor = foil.dataset.sparkColor;
+          foil.classList.add('is-peeling');
+          spawnCardSparks(e.clientX || window.innerWidth / 2, e.clientY || window.innerHeight / 2, sparkColor);
+          vibrateLight(25);
+          state.scratchedCards.add(cardId);
+          saveState();
+          setTimeout(() => {
+            foil.remove();
+            updateCountersAndTabs();
+          }, 330);
+          return;
+        }
+
+        // 2. Recouvrir une carte E / Q / S en cas d'erreur
+        const recoverBtn = e.target.closest('[data-recover-card]');
+        if (recoverBtn) {
+          const cardId = recoverBtn.dataset.recoverCard;
+          state.scratchedCards.delete(cardId);
+          saveState();
+          renderAllCardsPanels();
+          showToast(`Carte ${cardId} recouverte`);
+          return;
+        }
+
+        // 3. Débloquer manuellement une carte Histoire verrouillée
+        const unlockBtn = e.target.closest('[data-unlock-story]');
+        if (unlockBtn) {
+          const cardId = unlockBtn.dataset.unlockStory;
+          askConfirm({
+            icon: '🔓',
+            iconClass: 'w-9 h-9 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center text-lg shrink-0',
+            title: `Ouvrir la carte ${cardId} ?`,
+            message: 'Ouvrir cette carte manuellement sans finir de gratter le mot sur la grille ?',
+            okLabel: 'Ouvrir',
+            okClass: 'px-3.5 py-2 rounded-xl bg-[#1f6e43] hover:brightness-110 text-white text-xs font-semibold transition-colors',
+            onConfirm: () => {
+              state.unlockedStory.add(cardId);
+              saveState();
+              renderAllCardsPanels();
+              showToast(`Carte ${cardId} débloquée`);
+            }
+          });
+          return;
+        }
+
+        // 4. Lien direct vers une carte E / Q / S
+        const jumpBtn = e.target.closest('[data-jump-card]');
+        if (jumpBtn) {
+          const targetId = jumpBtn.dataset.jumpCard;
+          const targetTab = jumpBtn.dataset.jumpTab;
+          openCardsOverlay(targetTab, targetId);
+          return;
+        }
+
+        // 5. Ouvrir une carte Histoire débloquée depuis une énigme résolue
+        const openStoryBtn = e.target.closest('[data-open-story]');
+        if (openStoryBtn) {
+          const storyId = openStoryBtn.dataset.openStory;
+          state.unlockedStory.add(storyId);
+          saveState();
+          openCardsOverlay('histoire', storyId);
+          return;
+        }
+
+        // 6. Grattage gratuit des cases de départ d'une zone
+        const freeBtn = e.target.closest('[data-free-scratch]');
+        if (freeBtn) {
+          const card = STORY_BY_ID[freeBtn.dataset.freeScratch];
+          if (card && card.freeScratch) {
+            freeScratchCoords(card.freeScratch.gridId, card.freeScratch.coords);
+          }
+        }
+      });
+
+      /* Vérification des réponses sur les cartes Énigmes E- */
+      cardsOverlay.addEventListener('submit', (e) => {
+        const form = e.target.closest('[data-enigma-form]');
+        if (!form) return;
+        e.preventDefault();
+        const enigmaId = form.dataset.enigmaForm;
+        const enigma = ENIGMA_CARDS.find(x => x.id === enigmaId);
+        if (!enigma) return;
+
+        const input = form.querySelector('.enigma-input');
+        const feedback = form.querySelector('.enigma-feedback');
+        const userAns = normalizeAnswer(input ? input.value : '');
+
+        if (userAns === normalizeAnswer(enigma.answer)) {
+          state.solvedEnigmas.add(enigma.id);
+          state.unlockedStory.add(enigma.unlocksCardId);
+          saveState();
+          renderAllCardsPanels();
+          vibrateLight(35);
+          showToast(`🎉 Bonne réponse ! Carte ${enigma.unlocksCardId} débloquée !`, 3000);
+        } else {
+          if (feedback) {
+            feedback.textContent = 'Hmm, ce n’est pas tout à fait ça… Essayez encore !';
+            feedback.classList.remove('hidden');
+          }
+          vibrateLight(12);
+        }
+      });
+
+      /* -------------------------------------------------------------------------- */
+      /* 11. GÉNÉRATEUR DE LOGO ICON.PNG 512×512                                    */
+      /* -------------------------------------------------------------------------- */
+      function downloadLogoPng() {
+        const size = 512;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // Fond vert sapin dégradé
+        const bg = ctx.createLinearGradient(0, 0, size, size);
+        bg.addColorStop(0, '#166534');
+        bg.addColorStop(1, '#0b2e19');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, size, size);
+
+        // Bordure dorée
+        const gold = ctx.createLinearGradient(0, 0, size, size);
+        gold.addColorStop(0, '#fde68a');
+        gold.addColorStop(0.5, '#d97706');
+        gold.addColorStop(1, '#fef08a');
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 14;
+        ctx.strokeRect(24, 24, size - 48, size - 48);
+
+        // Étoile dorée en haut
+        ctx.fillStyle = gold;
+        ctx.beginPath();
+        const cx = 256, cy = 104, spikes = 5, outerR = 46, innerR = 20;
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = (Math.PI / spikes) * i - Math.PI / 2;
+          const x = cx + Math.cos(a) * r;
+          const y = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+
+        // Carte grille crème centrale
+        ctx.fillStyle = '#fffdf7';
+        ctx.strokeStyle = gold;
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.roundRect(96, 168, 320, 248, 28);
+        ctx.fill();
+        ctx.stroke();
+
+        // 6 cases (2x3)
+        const foilGrad = ctx.createLinearGradient(0, 180, 420, 420);
+        foilGrad.addColorStop(0, '#f1f5f9');
+        foilGrad.addColorStop(0.5, '#cbd5e1');
+        foilGrad.addColorStop(1, '#94a3b8');
+
+        const startX = 122, startY = 194, boxW = 82, boxH = 88, gap = 12;
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 3; col++) {
+            const x = startX + col * (boxW + gap);
+            const y = startY + row * (boxH + gap);
+            ctx.beginPath();
+            ctx.roundRect(x, y, boxW, boxH, 12);
+            if (row === 0 && col === 0) {
+              ctx.fillStyle = '#dc2626';
+              ctx.fill();
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold 46px Georgia, serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('24', x + boxW / 2, y + boxH / 2 + 2);
+            } else if (row === 1 && col === 1) {
+              ctx.fillStyle = '#15803d';
+              ctx.fill();
+              ctx.fillStyle = '#fef08a';
+              ctx.font = 'bold 48px Georgia, serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('★', x + boxW / 2, y + boxH / 2 + 2);
+            } else {
+              ctx.fillStyle = foilGrad;
+              ctx.fill();
+            }
+          }
+        }
+
+        // Texte discret en bas
+        ctx.fillStyle = '#fef08a';
+        ctx.font = 'bold 30px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('NOËL À GRATTER', 256, 462);
+
+        const link = document.createElement('a');
+        link.download = 'icon.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('Logo icon.png téléchargé !');
+      }
+
+      /* -------------------------------------------------------------------------- */
+      /* 12. MODALE SAUVEGARDE & ÉCOUTEURS D'ÉVÉNEMENTS                             */
+      /* -------------------------------------------------------------------------- */
+      function openBackupModal() {
+        backupExportInput.value = encodeBackupCode();
+        const total = getTotalScratchedCells();
+        backupTotalCount.textContent = `${total} ${total > 1 ? 'cases' : 'case'} · ${state.scratchedCards.size} tickets`;
+        backupImportInput.value = '';
+        backupBackdrop.classList.remove('hidden');
+        backupBackdrop.classList.add('flex');
+      }
+
+      function closeBackupModal() {
+        backupBackdrop.classList.add('hidden');
+        backupBackdrop.classList.remove('flex');
+      }
+
+      btnStartAdventure.addEventListener('click', closeWelcome);
+      btnOpenWelcome.addEventListener('click', openWelcome);
+
+      btnOpenCards.addEventListener('click', () => openCardsOverlay());
+      btnCloseCards.addEventListener('click', closeCardsOverlay);
+      btnBackupFromCards.addEventListener('click', openBackupModal);
+
+      btnUndo.addEventListener('click', undoLastScratch);
+      btnBackupModal.addEventListener('click', openBackupModal);
+      btnCloseBackup.addEventListener('click', closeBackupModal);
+      backupBackdrop.addEventListener('click', (e) => {
+        if (e.target === backupBackdrop) closeBackupModal();
+      });
+
+      btnOpenDiscoveredWord.addEventListener('click', () => {
+        const targetId = state.pendingBannerCardId;
+        wordDiscoveredBanner.classList.add('hidden');
+        wordDiscoveredBanner.classList.remove('flex');
+        if (targetId) openCardsOverlay('histoire', targetId);
+      });
+
+      btnDismissWordBanner.addEventListener('click', () => {
+        wordDiscoveredBanner.classList.add('hidden');
+        wordDiscoveredBanner.classList.remove('flex');
+      });
+
+      // Onglets des 3 grilles
+      document.querySelectorAll('.grid-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          const gId = tab.dataset.grid;
+          if (!GRIDS_DATA[gId] || gId === state.activeGridId) return;
+          state.activeGridId = gId;
+          saveState();
+          renderActiveGrid();
+          sheetViewport.scrollTop = 0;
+          sheetViewport.scrollLeft = 0;
+        });
+      });
+
+      // Boutons de zoom
+      document.querySelectorAll('.zoom-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.zoom = btn.dataset.zoom;
+          saveState();
+          updateZoomSizes();
+        });
+      });
+
+      // Onglets internes du panneau Cartes
+      document.querySelectorAll('.cards-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switchCardsTab(btn.dataset.cardstab);
+          cardsScrollContainer.scrollTop = 0;
+        });
+      });
+
+      // Filtres de zone dans l'onglet Histoire
+      document.querySelectorAll('.zone-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.zoneFilter = btn.dataset.zonefilter;
+          document.querySelectorAll('.zone-filter-btn').forEach(b => {
+            const active = b.dataset.zonefilter === state.zoneFilter;
+            if (active) {
+              b.className = 'zone-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white shadow-sm shrink-0 transition-all';
+            } else {
+              const z = b.dataset.zonefilter;
+              const styleMap = {
+                all: 'bg-white text-slate-700 border border-slate-200',
+                grid1: 'bg-white text-[#1f6e43] border border-emerald-200',
+                grid2: 'bg-white text-[#926806] border border-amber-300',
+                grid3: 'bg-white text-[#9e2a2b] border border-rose-200'
+              };
+              b.className = `zone-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold ${styleMap[z]} shrink-0 transition-all`;
+            }
+          });
+          renderHistoireCards();
+        });
+      });
+
+      // Copier le code (compatible iFrame avec execCommand)
+      btnCopyCode.addEventListener('click', () => {
+        backupExportInput.focus();
+        backupExportInput.select();
+        backupExportInput.setSelectionRange(0, 99999);
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (_) {}
+        if (copied) {
+          showToast('📋 Code de sauvegarde copié !');
+        } else {
+          showToast('Sélectionnez le code pour le copier');
+        }
+      });
+
+      // Restaurer depuis un code V2 ou V1
+      btnRestoreCode.addEventListener('click', () => {
+        const res = importBackupCode(backupImportInput.value);
+        if (!res.ok) {
+          showToast('❌ ' + res.error, 3000);
+          return;
+        }
+        renderActiveGrid();
+        renderAllCardsPanels();
+        updateWelcomeButton();
+        closeBackupModal();
+        showToast('✅ Progression restaurée avec succès !');
+      });
+
+      btnDownloadIcon.addEventListener('click', downloadLogoPng);
+
+      btnAskResetGrid.addEventListener('click', () => {
+        const g = GRIDS_DATA[state.activeGridId];
+        askConfirm({
+          title: `Recouvrir ${g.title} ?`,
+          message: `Toutes les cases grattées de la grille « ${g.title} » seront recouvertes.`,
+          okLabel: 'Recouvrir',
+          onConfirm: () => {
+            state.scratched[state.activeGridId].clear();
+            state.undoStack = state.undoStack.filter(u => u.gridId !== state.activeGridId);
+            saveState();
+            renderActiveGrid();
+            updateWelcomeButton();
+            closeBackupModal();
+            showToast(`Grille ${g.title} recouverte`);
+          }
+        });
+      });
+
+      btnAskResetAll.addEventListener('click', () => {
+        askConfirm({
+          title: 'Tout réinitialiser ?',
+          message: 'Les 3 grilles, les cartes Histoire débloquées et tous les tickets E / Q / S seront remis à zéro.',
+          okLabel: 'Tout effacer',
+          onConfirm: () => {
+            state.scratched.grid1.clear();
+            state.scratched.grid2.clear();
+            state.scratched.grid3.clear();
+            state.undoStack = [];
+            state.unlockedStory = new Set(['V-001']);
+            state.scratchedCards.clear();
+            state.solvedEnigmas.clear();
+            saveState();
+            renderActiveGrid();
+            renderAllCardsPanels();
+            updateWelcomeButton();
+            closeBackupModal();
+            showToast('Aventure remise à zéro');
+          }
+        });
+      });
+
+      btnConfirmCancel.addEventListener('click', closeConfirm);
+      btnConfirmOk.addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      window.addEventListener('resize', () => {
+        updateZoomSizes();
+      });
+
+      /* -------------------------------------------------------------------------- */
+      /* 13. INITIALISATION                                                         */
+      /* -------------------------------------------------------------------------- */
+      loadState();
+      renderActiveGrid();
+      renderAllCardsPanels();
+      updateWelcomeButton();
+      welcomeScreen.scrollTop = 0;
+    })();
+  </script>
+</body>
+</html>
