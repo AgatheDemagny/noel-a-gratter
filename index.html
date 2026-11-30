@@ -585,28 +585,27 @@
       <!-- Texte d'introduction exact (sans encadré autour de la première étape) -->
       <div class="welcome-story space-y-2.5 text-[13.5px] sm:text-sm leading-relaxed text-slate-700 select-text">
         <p>
-          La première étape de votre parcours est très simple : bouclez votre <span class="clue-word clue-green">CEINTURE</span> pour vous rendre au centre commercial au plus vite, il est encore tôt !
+          Tranquillement affalée dans votre canapé à ne rien faire, vous tombez sur une énième vidéo de Noël. Lassée, vous scrollez sans y prêter vraiment attention. Après un court temps de pause, vous regardez autour de vous: les plaids ont envahi chaque coin de la maison, le chocolat chaud dégouline de votre tasse sur la table basse et le chauffage tourne à plein régime. Mince, l’hiver s’est installé sans que vous ne vous en rendiez compte et vous réalisez que nous sommes déjà le 1er décembre!
         </p>
         <p>
-          Impossible de se détendre alors que vous n’avez encore rien acheté pour personne ! Ni une, ni deux, vous troquez vos crocs pour une paire de baskets et enfilez un pantalon. Vous savez qu’il va falloir sortir faire les magasins pour survivre à ce nouveau Noël.
+          Impossible de se détendre alors que vous n’avez encore rien acheté pour personne! Ni une, ni deux, vous troquez vos crocs pour une paire de baskets et enfilez un pantalon. Vous savez qu’il va falloir sortir faire les magasins pour survivre à ce nouveau Noël.
         </p>
         <p>
-          La première étape de votre parcours est très simple : bouclez votre <strong class="font-bold text-slate-900">CEINTURE</strong> pour vous rendre au centre commercial au plus vite, il est encore tôt !
+          La première étape de votre parcours est très simple: bouclez votre <span class="clue-word clue-green">CEINTURE</span> pour vous rendre au centre commercial au plus vite, il est encore tôt !
         </p>
         <p>
-          Votre mission est claire : se rendre au centre commercial pour dégoter un maximum de superbes cadeaux pour vous et votre foyer. Gardez en tête que certains cadeaux vous éloigneront de votre objectif qui est de rentrer à temps, ou plutôt, le plus vite possible. D’ailleurs, plus vite vous serez rentrée chez vous, meilleur sera votre “score”. Dans tous les cas, il sera toujours possible de revenir en arrière pour récupérer les cadeaux de dernière minute.
-        </p>
-        <p class="font-medium text-emerald-950">
-          Pour résumer ce challenge : 3 grilles de mots pour récupérer 24 cadeaux, le tout en 24 jours avant Noël.
+          Votre mission est claire: se rendre au centre commercial pour dégoter un maximum de superbes cadeaux pour vous et votre foyer. Gardez en tête que certains cadeaux vous éloigneront de votre objectif qui est de rentrer à temps, ou plutôt, le plus vite possible. D’ailleurs, plus vite vous serez rentrée chez vous, meilleur sera votre "score". Dans tous les cas, il sera toujours possible de revenir en arrière pour récupérer les cadeaux de dernière minute.
         </p>
         <p class="font-bold text-[#9e2a2b] text-center pt-0.5">
-          Bonne chance !
+          Bonne chance!
         </p>
       </div>
 
       <!-- Petit bloc discret d'instructions de départ -->
-      <div class="mt-3.5 rounded-xl bg-emerald-950/[0.04] border border-emerald-900/15 px-3 py-2 text-[11.5px] sm:text-xs text-emerald-950 text-center font-medium leading-snug">
-        ➤ Prenez la carte <strong class="font-bold">V-001</strong> · Grille <strong class="font-bold">CENTRE COMMERCIAL 1</strong> · Grattez gratuitement les cases <strong class="font-bold">R1 à R8</strong>
+      <div class="mt-3.5 rounded-xl bg-emerald-950/[0.04] border border-emerald-900/15 px-3 py-2 text-[11.5px] sm:text-xs text-emerald-950 font-medium leading-snug space-y-0.5">
+        <div>➤ Prenez la carte <strong class="font-bold">V-001</strong></div>
+        <div>➤ Prenez la grille <strong class="font-bold">CENTRE COMMERCIAL 1</strong></div>
+        <div>Grattez gratuitement les cases <strong class="font-bold">R1 à R8</strong></div>
       </div>
 
       <!-- 3 pastilles -->
@@ -622,8 +621,8 @@
         </span>
       </div>
 
-      <!-- Bouton principal adaptatif -->
-      <div class="mt-4 pt-1">
+      <!-- Boutons d'action -->
+      <div class="mt-4 pt-1 space-y-2">
         <button id="btnStartAdventure" type="button"
           class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#9e2a2b] via-[#dc2626] to-[#9e2a2b] hover:brightness-105 active:scale-[0.99] text-white font-bold text-sm sm:text-base shadow-lg shadow-red-900/25 border border-amber-300/40 transition-all">
           Commencer l’aventure 🎁
@@ -1249,6 +1248,24 @@
       }
 
       const STORY_CARDS = [
+        // --- INTRODUCTION ---
+        {
+          id: 'INTRO', zone: 'grid1', word: 'INTRODUCTION', defaultUnlocked: true,
+          freeScratch: { gridId: 'grid1', coords: ['R1','R2','R3','R4','R5','R6','R7','R8'], label: 'Gratter gratuitement R1 à R8 et commencer' },
+          paragraphs: [
+            'Tranquillement affalée dans votre canapé à ne rien faire, vous tombez sur une énième vidéo de Noël. Lassée, vous scrollez sans y prêter vraiment attention. Après un court temps de pause, vous regardez autour de vous: les plaids ont envahi chaque coin de la maison, le chocolat chaud dégouline de votre tasse sur la table basse et le chauffage tourne à plein régime. Mince, l’hiver s’est installé sans que vous ne vous en rendiez compte et vous réalisez que nous sommes déjà le 1er décembre!',
+            'Impossible de se détendre alors que vous n’avez encore rien acheté pour personne! Ni une, ni deux, vous troquez vos crocs pour une paire de baskets et enfilez un pantalon. Vous savez qu’il va falloir sortir faire les magasins pour survivre à ce nouveau Noël.',
+            'La première étape de votre parcours est très simple: bouclez votre **CEINTURE** pour vous rendre au centre commercial au plus vite, il est encore tôt !',
+            'Votre mission est claire: se rendre au centre commercial pour dégoter un maximum de superbes cadeaux pour vous et votre foyer. Gardez en tête que certains cadeaux vous éloigneront de votre objectif qui est de rentrer à temps, ou plutôt, le plus vite possible. D’ailleurs, plus vite vous serez rentrée chez vous, meilleur sera votre "score". Dans tous les cas, il sera toujours possible de revenir en arrière pour récupérer les cadeaux de dernière minute.',
+            'Pour résumer ce challenge: 3 grilles de mots pour récupérer 24 cadeaux, le tout en 24 jours avant Noël.\nBonne chance!'
+          ],
+          actions: [
+            '➤ Prenez la carte V-001',
+            '➤ Prenez la grille CENTRE COMMERCIAL 1',
+            'Grattez gratuitement les cases R1 à R8'
+          ]
+        },
+
         // --- ZONE VERTE (CENTRE COMMERCIAL 1) ---
         {
           id: 'V-001', zone: 'grid1', word: 'CEINTURE', defaultUnlocked: true,
@@ -1707,7 +1724,7 @@
           grid3: new Set()
         },
         undoStack: [],
-        unlockedStory: new Set(['V-001']),
+        unlockedStory: new Set(['INTRO', 'V-001']),
         scratchedCards: new Set(),
         solvedEnigmas: new Set(),
         activeCardsTab: 'histoire',
@@ -1719,6 +1736,7 @@
       /* 4. RÉFÉRENCES DOM                                                          */
       /* -------------------------------------------------------------------------- */
       const welcomeScreen = document.getElementById('welcomeScreen');
+      const btnFreeScratchIntroStart = document.getElementById('btnFreeScratchIntroStart');
       const btnStartAdventure = document.getElementById('btnStartAdventure');
       const btnOpenWelcome = document.getElementById('btnOpenWelcome');
 
@@ -1925,6 +1943,7 @@
             }
           });
         });
+        state.unlockedStory.add('INTRO');
         state.unlockedStory.add('V-001');
       }
 
@@ -2012,7 +2031,7 @@
         }
         const parts = cleaned.split('|').slice(1);
         const nextScratched = { grid1: new Set(), grid2: new Set(), grid3: new Set() };
-        const nextUnlocked = new Set(['V-001']);
+        const nextUnlocked = new Set(['INTRO', 'V-001']);
         const nextScratchedCards = new Set();
         const nextSolved = new Set();
 
@@ -2479,7 +2498,7 @@
           } else {
             // Carte Histoire débloquée
             const parasHtml = card.paragraphs
-              .map(p => `<p>${formatOualHtml(p)}</p>`)
+              .map(p => `<p>${formatOualHtml(p).replace(/\n/g, '<br>')}</p>`)
               .join('');
 
             const actionsHtml = card.actions
@@ -2930,10 +2949,10 @@
       }
 
       function closeBackupModal() {
-        backupBackdrop.classList.add('hidden');
-        backupBackdrop.classList.remove('flex');
-      }
-
+      btnFreeScratchIntroStart.addEventListener('click', () => {
+        closeWelcome();
+        freeScratchCoords('grid1', ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8']);
+      });
       btnStartAdventure.addEventListener('click', closeWelcome);
       btnOpenWelcome.addEventListener('click', openWelcome);
 
@@ -3073,7 +3092,7 @@
             state.scratched.grid2.clear();
             state.scratched.grid3.clear();
             state.undoStack = [];
-            state.unlockedStory = new Set(['V-001']);
+            state.unlockedStory = new Set(['INTRO', 'V-001']);
             state.scratchedCards.clear();
             state.solvedEnigmas.clear();
             saveState();
